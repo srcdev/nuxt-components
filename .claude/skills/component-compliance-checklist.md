@@ -294,6 +294,10 @@ The ledger can't see items 6c, 9, 10, 11 and 14, so check those by hand.
     - Every raw `<button>` has an explicit `type` (ESLint `vue/html-button-has-type`, on since
       2026-10-18), or it submits any form a consumer renders it inside.
     - Nothing load-bearing relies on a CSS feature WebKit lacks (pitfall #19).
+    - An icon at the control's edge (a slot or icon prop beside a label) is inset as far from the
+      side as from the top and bottom, with that padding and the icon-to-label gap derived from
+      tokens, and any nested rounded shape (ring, outline, SVG line) is concentric (pitfalls #41,
+      #42; skill `css-icon-geometry.md`). Add a geometry story with a dashed-circle overlay.
     - No `computed()` over `useSlots()`; use a function called from the template (pitfall #25).
     - Values derived from props are `computed()`, not plain consts frozen at mount.
     - Explicit closing tags (no self-closing non-void elements), hyphenated props in templates, no

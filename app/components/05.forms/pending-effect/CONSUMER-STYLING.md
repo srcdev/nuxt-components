@@ -52,7 +52,7 @@ The colour defaults use `--theme-surface` resolved on the SVG, which carries the
 > `0.8rem`), so its corners stay concentric when `--button-border-radius` changes.
 
 Private tokens (not public API): `--_container-offset` (the SVG's overflow allowance, used for
-positioning maths) and `--_offset` (the resolved `--pending-effect-offset`).
+positioning maths), `--_offset` (the resolved `--pending-effect-offset`) and `--_round-radius` (half the line's height, the default for the pill and icon-only radii).
 
 > **Changed 2026-09-26**: tokens were renamed from `--pending-line-color`, `--pending-line-thickness`,
 > `--pending-line-length`, `--pending-blur-color`, `--pending-blur-size`, `--pending-offset` and

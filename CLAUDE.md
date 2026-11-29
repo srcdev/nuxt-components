@@ -299,6 +299,8 @@ Numbers are stable (code and docs cite them). Rule files are in `.claude/rules/`
 38. **Open overlay outliving its trigger** (`ResponsiveHeader` overflow + `overflowBackdrop`, 2026-10-26) → `menu-close-on-link.md`. Once every item fit, the burger hid but the menu stayed open, which a page backdrop made visible.
 39. **Hover lift on the hovered element** (`ServicesCard`, 2026-11-24) → `css-hover-transform-hit-area.md`. A pointer near the bottom edge made the card jitter; the fix moved every visual onto an inner surface.
 40. **Watching a prop's identity instead of its content** (`ResponsiveHeader` `responsiveNavLinks`, 2026-11-24) → `nav-data-per-locale.md`. A consumer `computed()` calling `localePath()` (which reads the route) handed the header a new, equal object on every navigation; the deep watcher reset every item to hidden and re-measured, so the nav blinked on each route change. Compare a serialised copy before resetting measured state.
+41. **Icon-side padding not derived from the block inset** (`DisplayPill`, `InputButton`, 2026-11-29) → `css-icon-edge-inset.md`. A fixed ratio put pill icons about 1.4px off the centre of the rounded end and made icon-only pills oval; InputButton used the text-side padding, so icons sat 0.6rem inboard. Found by checking against a published pill-geometry write-up, not by any test.
+42. **Oversized SVG rect radius** (`PendingEffect` on pills, 2026-11-29) → `css-svg-rect-radius.md`. `rx: 100vw` drew elliptical ends because SVG clamps each axis separately; icon-only buttons hid it by being square.
 
 ## Development Workflow
 

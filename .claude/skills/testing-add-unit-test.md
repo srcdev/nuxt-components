@@ -318,6 +318,18 @@ selectors. Prefer restructuring the CSS so the condition sits on the element its
 `:has()` on the slot, plus margins or sibling rules) over a parent-level `:has()` with a
 descendant combinator inside `:not()`: then the spec can check the selector the CSS really uses.
 
+## Spec files are type-checked by Storybook
+
+Storybook's vue-tsc checker reports type errors in `.spec.ts` files too, as an overlay over
+whatever story is open, even though Vitest runs the spec fine (Vitest strips types without
+checking). So passing tests don't mean the spec type-checks. After adding spec code, run
+`npx vue-tsc --noEmit -p tsconfig.json` before handing over.
+
+A common one: a spec that types its wrapper as `VueWrapper<InstanceType<typeof Component>>` gets
+`wrapper.element` as `unknown` under strict mode. Cast before using DOM APIs:
+`(wrapper.element as HTMLElement).children` (InputText, 2026-11-29). `wrapper.find(x).element`
+is already typed and needs no cast.
+
 ## Testing prop pass-through to child components
 
 When a parent component forwards a prop to a child, use `findComponent` + `.props()` rather than inspecting the DOM:

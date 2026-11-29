@@ -143,7 +143,7 @@ tokens, see `../pending-effect/CONSUMER-STYLING.md`.
 Button text has no line-clamp token on purpose: a cut-off action label can't be trusted.
 
 Private tokens (not public API): `--_surface` and `--_surface-hover` (primary's resolved
-surfaces, which its border, hover and contrast colours derive from) and `--_primary-border-hover`, `--_secondary-border` and `--_secondary-border-hover`.
+surfaces, which its border, hover and contrast colours derive from) `--_primary-border-hover`, `--_secondary-border` and `--_secondary-border-hover`; `--_input-button-line-box` (the label's line height, from `--button-font-size` and `--button-line-height`) and `--_input-button-icon-edge` (the resolved icon-side padding), which the icon geometry derives from; and `--_input-button-icon-only-size` (the icon-only square's floor).
 
 `InputCopy` and `PricingCard` fall back through `--input-button-primary-*` for their own copy/CTA
 buttons (see their own `CONSUMER-STYLING.md`) rather than duplicating this chain.
