@@ -54,8 +54,8 @@ Most consumers should reach for one of the Variants rather than `InputText` dire
 
 | Slot | Notes |
 |---|---|
-| `left` | Rendered before the input in `.input-text-slot-left`, inside the bordered wrapper (an icon, or `InputButton variant="inline"`, which the slot styles). Sets `data-has-left-slot`. |
-| `right` | Same, after the input, in `.input-text-slot-right`. Sets `data-has-right-slot`; a right-slot `InputButton` removes the wrapper's end padding so it sits flush. |
+| `left` | Rendered before the input in `.input-text-slot-left`, inside the bordered wrapper (an icon, or `InputButton variant="inline"`, which the slot styles). An icon gets a square cell the field's height (`--input-text-icon-cell-size`), centred so it's inset equally from side, top and bottom; its negative margins take up the wrapper and input padding on that side. Sets `data-has-left-slot`. |
+| `right` | Same, after the input, in `.input-text-slot-right`. Sets `data-has-right-slot`; a right-slot `InputButton` (its own square cell) or icon sits flush with no end padding. |
 
 ---
 

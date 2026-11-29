@@ -106,9 +106,25 @@ watch(
   .input-button {
     /* all: unset; */
 
+    --_input-button-line-box: calc(var(--button-font-size) * var(--button-line-height));
+    --_input-button-icon-edge: var(
+      --input-button-icon-edge,
+      calc(
+        var(--button-padding-block) +
+          (max(var(--button-min-height), var(--_input-button-line-box), var(--input-icon-size)) - var(--input-icon-size)) / 2
+      )
+    );
+
     display: grid;
     grid-auto-flow: column;
-    gap: var(--button-icon-gap);
+    /* Optical gap: the text-side padding less the label's half-leading above its capitals. */
+    gap: var(
+      --input-button-icon-gap,
+      max(
+        var(--button-padding-block),
+        var(--button-padding-inline) - (var(--_input-button-line-box) - 0.7 * var(--button-font-size)) / 2
+      )
+    );
     justify-content: center;
     align-items: center;
     box-sizing: content-box;
@@ -223,35 +239,16 @@ watch(
         border-radius: 100vw;
       }
 
-      /* Pill geometry: icons concentric with the end caps, gap matched to the text's optical padding. */
-      &[data-pill]:not([data-icon-only]) {
-      --_input-button-line-box: calc(var(--button-font-size) * var(--button-line-height));
-      --_input-button-icon-edge: var(
-        --input-button-pill-icon-edge,
-        calc(
-          var(--button-padding-block) +
-            (max(var(--button-min-height), var(--_input-button-line-box), var(--input-icon-size)) -
-              var(--input-icon-size)) /
-            2
-        )
-      );
+      /* Icons inset as far from the side as from the top and bottom (concentric on a pill). */
+      &:not([data-icon-only]) {
+        &:has(> [data-slot="left"]) {
+          padding-inline-start: var(--_input-button-icon-edge);
+        }
 
-      gap: var(
-        --input-button-pill-gap,
-        max(
-          var(--button-padding-block),
-          var(--button-padding-inline) - (var(--_input-button-line-box) - 0.7 * var(--button-font-size)) / 2
-        )
-      );
-
-      &:has(> [data-slot="left"]) {
-        padding-inline-start: var(--_input-button-icon-edge);
+        &:has(> [data-slot="right"]) {
+          padding-inline-end: var(--_input-button-icon-edge);
+        }
       }
-
-      &:has(> [data-slot="right"]) {
-        padding-inline-end: var(--_input-button-icon-edge);
-      }
-    }
     }
 
     /*

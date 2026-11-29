@@ -304,6 +304,20 @@ expect((list.element as HTMLElement).style.getPropertyValue("--v-bind-indicatorS
 expect(wrapper.findComponent(StepperList).props("indicatorSize")).toBe("4rem");
 ```
 
+## Testing a component selector against mounted markup: happy-dom and `:has()`
+
+The test DOM is happy-dom, not jsdom. Its `:has()` mis-evaluates a complex relative selector inside
+`:not()`: with no `.input-button` anywhere, `:not(:has(.slot .input-button))` and
+`:not(:has(> .slot .input-button))` still return `false` (found 2026-11-29 on InputText icon slots).
+A simple one works: `.slot:not(:has(.input-button))` matches correctly.
+
+So when a spec runs a component's CSS selector through `element.matches()` (as
+`css-structural-selectors.md` asks), and it fails for a case that should obviously match, probe the
+selector in isolation in a throwaway spec before blaming the component. Real browsers handle these
+selectors. Prefer restructuring the CSS so the condition sits on the element itself (a simple
+`:has()` on the slot, plus margins or sibling rules) over a parent-level `:has()` with a
+descendant combinator inside `:not()`: then the spec can check the selector the CSS really uses.
+
 ## Testing prop pass-through to child components
 
 When a parent component forwards a prop to a child, use `findComponent` + `.props()` rather than inspecting the DOM:

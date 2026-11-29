@@ -32,12 +32,24 @@ use, so an override anywhere up the tree applies.
 | `--pending-effect-blur-color` | `var(--theme-surface)` | Colour of the soft glow behind the line |
 | `--pending-effect-blur-size` | `0rem` | Glow width and blur radius. `0rem` turns the glow off; try `0.3rem` |
 | `--pending-effect-offset` | `1rem` | How far the line sits outside the button edge (total, split across both sides) |
-| `--pending-effect-border-radius` | `0.8rem` | Corner radius of the line |
-| `--pending-effect-border-radius-icon-only` | `100vw` | Corner radius on an icon-only button (fully round) |
+| `--pending-effect-border-radius` | `--button-border-radius` plus half of `--pending-effect-offset` (`0.7rem`) | Corner radius of the line, concentric with the button's corners |
+| `--pending-effect-border-radius-pill` | half the line's height | Corner radius on a pill button (`is-pill`, fully round) |
+| `--pending-effect-border-radius-icon-only` | half the line's height | Corner radius on an icon-only button (fully round) |
+
+The line is an SVG `<rect>`, whose corner radii clamp on each axis separately (CSS `border-radius`
+scales them together). A radius bigger than half the line's height, such as `100vw`, clamps to half
+the width across and half the height down, so the ends turn elliptical. Keep pill and icon-only
+overrides at or below half the height.
 | `--pending-effect-animation-duration` | `3000ms` | Time for one loop of the animation |
 
 The colour defaults use `--theme-surface` resolved on the SVG, which carries the button's
 `data-theme`, so `theme="error"` etc. recolours the line automatically.
+
+> **Changed 2026-11-29**: pill buttons drew the line with the fixed `0.8rem` corner radius, so it
+> sat square-cornered around the rounded button; it now follows the pill. The icon-only default
+> changed from `100vw` to half the line's height, which draws the same circle on a square button. The default radius on
+> other buttons is the button's own radius plus the gap the line sits outside it (`0.7rem`, was
+> `0.8rem`), so its corners stay concentric when `--button-border-radius` changes.
 
 Private tokens (not public API): `--_container-offset` (the SVG's overflow allowance, used for
 positioning maths) and `--_offset` (the resolved `--pending-effect-offset`).

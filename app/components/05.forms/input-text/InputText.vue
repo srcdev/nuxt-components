@@ -181,6 +181,15 @@ watch(
       flex-shrink: 0;
       box-sizing: content-box;
 
+      /* An icon gets a square cell the field's height, so it sits as far from the side as from the top and bottom.
+         The negative margins absorb the wrapper's padding outside and the input's padding inside. */
+      &:not(:has(.input-button)) {
+        box-sizing: border-box;
+        min-inline-size: var(--input-text-icon-cell-size, var(--input-min-height));
+        padding-inline: var(--input-padding-inline);
+        margin-inline: calc(-1 * var(--input-padding-inline));
+      }
+
       /* variant="inline" InputButton ships unstyled; the slot supplies its border, colour and outline. */
       .input-button {
         background-color: var(--_surface);

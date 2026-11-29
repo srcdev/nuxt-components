@@ -53,6 +53,24 @@ Geometry (`--input-padding-*`, `--input-min-height`, `--input-font-size`, `--inp
 `--form-element-*`, etc.) is shared across every `05.forms` component and untouched by this —
 see `theming-form-geometry-tokens.md`.
 
+### Icon slots
+
+A `left` or `right` slot holding an icon (anything but an `InputButton`) is a square cell as wide
+as the field is tall, with the icon centred in it, so the icon sits as far from the side as from
+the top and bottom whatever its size. The cell's negative margins take up the wrapper's and the input's
+`--input-padding-inline` on that side, so the gap between icon and text equals that same inset. Content wider than the cell (a text
+prefix such as `https://`) grows it, keeping `--input-padding-inline` on both sides. A slot
+holding an `InputButton` is unchanged: the button is its own square cell.
+
+| Token | Default | Controls |
+|---|---|---|
+| `--input-text-icon-cell-size` | `var(--input-min-height)` | Minimum width of an icon slot's cell. Anything other than the field's height takes the icon off centre between side and top |
+
+> **Changed 2026-11-29**: an icon slot was as wide as its content, with `--input-padding-inline`
+> before it and after it (the input's own padding). At default tokens that put the icon `0.1rem`
+> nearer the side than the top and bottom, and an icon bigger or smaller than `1.8rem`, or a taller
+> field, moved it further off. Text after a left icon now starts `0.2rem` later at default tokens.
+
 Private (not public API): `--_surface`, `--_border` and `--_border-focus`, each resolved once and
 read in several places (`--_surface` swaps to the focus surface on `:focus-visible`), and
 the Field's `--_outlined-label-font-size`, `--_outlined-label-scale`,
@@ -111,7 +129,7 @@ error. `InputTextAsNumberField` keeps its label above the box.
 > exist, so text, number, select and textarea inputs inherited the body size (`--step-4`,
 > 13.5 to 15.6px). The stray line is gone and the `1.6rem` default applies, so inputs render
 > slightly larger, and iOS no longer zooms the page when a field takes focus.
-
+>
 > **Changed 2026-10-16**: state used to be bare classes, which collide with common consumer CSS
 > (an unlayered `.error` or `.normal` rule would restyle the field). Select on the attributes
 > above instead:

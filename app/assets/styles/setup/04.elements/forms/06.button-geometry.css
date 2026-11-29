@@ -12,8 +12,6 @@
   --button-focus-ring-width: 0.2rem;
   --button-focus-ring-offset: 0.2rem;
 
-  --button-icon-gap: 1.8rem;
-
   /* Sized so the button's TOTAL rendered height matches --input-min-height, not its content
      box alone — .input-button keeps box-sizing: content-box (changing that risks shifting
      icon-only's aspect-ratio: 1 sizing), so its own padding-block and border have to be

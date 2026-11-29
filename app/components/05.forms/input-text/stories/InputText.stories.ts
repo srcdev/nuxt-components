@@ -1,6 +1,7 @@
 import { computed, ref } from "vue";
 import type { Meta, StoryObj } from "@nuxtjs/storybook";
 import InputText from "../InputText.vue";
+import InputButton from "../../input-button/InputButton.vue";
 import CanvasSwitcher from "../../../01.atoms/canvas-switcher/CanvasSwitcher.vue";
 import type { FormUiTheme, InputMode, InputTypesText, InputUiVariant } from "~/types/forms/types.forms.d";
 import type { MediaCanvas } from "~/types/components";
@@ -191,4 +192,69 @@ export const StressTest: Story = {
       },
     },
   },
+};
+
+// Story-only overlay: each slot cell gets a dashed outline, so the square cell and the icon's equal inset are visible.
+export const IconSlotGeometry: Story = {
+  name: "Icon slot geometry",
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          "An icon in the `left` or `right` slot gets a square cell as wide as the field is tall (dashed outline here), so it's inset equally from the side, top and bottom at any icon size or field height. " +
+          "The gap between icon and text is that same inset. A text prefix wider than the cell grows it and keeps the usual inline padding, and a slot `InputButton` is its own square cell, as before.",
+      },
+    },
+  },
+  render: () => ({
+    components: { InputText, InputButton },
+    setup() {
+      const values = ref({ left: "", right: "", both: "", big: "", tall: "", prefix: "", button: "", underlined: "" });
+      return { values };
+    },
+    template: `
+      <component is="style">
+        .icon-slot-geometry .input-text-slot { outline: 1px dashed currentColor; outline-offset: -1px; }
+        .icon-slot-geometry .icon-slot-big .input-text-slot { font-size: 2.6rem; }
+        .icon-slot-geometry .icon-slot-tall { --input-min-height: 5.6rem; }
+      </component>
+      <div class="icon-slot-geometry" style="display: grid; gap: 2rem; max-inline-size: 48rem; padding: 3.2rem 2rem;">
+        <InputText id="geo-left" v-model="values.left" name="geo-left" placeholder="Left icon">
+          <template #left><Icon name="mdi:email-outline" class="icon" /></template>
+        </InputText>
+        <InputText id="geo-right" v-model="values.right" name="geo-right" placeholder="Right icon">
+          <template #right><Icon name="mdi:magnify" class="icon" /></template>
+        </InputText>
+        <InputText id="geo-both" v-model="values.both" name="geo-both" placeholder="Both icons">
+          <template #left><Icon name="mdi:email-outline" class="icon" /></template>
+          <template #right><Icon name="mdi:magnify" class="icon" /></template>
+        </InputText>
+        <div class="icon-slot-big">
+          <InputText id="geo-big" v-model="values.big" name="geo-big" placeholder="Bigger icon (2.6rem)">
+            <template #left><Icon name="mdi:email-outline" class="icon" /></template>
+          </InputText>
+        </div>
+        <div class="icon-slot-tall">
+          <InputText id="geo-tall" v-model="values.tall" name="geo-tall" placeholder="Taller field (5.6rem)">
+            <template #left><Icon name="mdi:email-outline" class="icon" /></template>
+          </InputText>
+        </div>
+        <InputText id="geo-prefix" v-model="values.prefix" name="geo-prefix" placeholder="example.com">
+          <template #left>https://</template>
+        </InputText>
+        <InputText id="geo-button" v-model="values.button" name="geo-button" placeholder="Icon and slot button">
+          <template #left><Icon name="mdi:lock-outline" class="icon" /></template>
+          <template #right>
+            <InputButton variant="inline" button-text="Show">
+              <template #iconOnly><Icon name="mdi:eye-outline" class="icon" /></template>
+            </InputButton>
+          </template>
+        </InputText>
+        <InputText id="geo-underlined" v-model="values.underlined" name="geo-underlined" placeholder="Underlined" input-variant="underlined">
+          <template #left><Icon name="mdi:email-outline" class="icon" /></template>
+        </InputText>
+      </div>
+    `,
+  }),
 };

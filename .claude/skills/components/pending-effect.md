@@ -43,7 +43,7 @@ No slots, no events.
 
 Full table in `app/components/05.forms/pending-effect/CONSUMER-STYLING.md`. Public tokens:
 `--pending-effect-line-color|line-thickness|line-length`, `--pending-effect-blur-color|blur-size`,
-`--pending-effect-offset`, `--pending-effect-border-radius|border-radius-icon-only`,
+`--pending-effect-offset`, `--pending-effect-border-radius|border-radius-pill|border-radius-icon-only` (the default radius is the button's plus half the offset, so the line stays concentric; pills and icon-only buttons use exactly half the line's height with `rx: auto`, since SVG clamps rx and ry separately and `100vw` turns elliptical),
 `--pending-effect-animation-duration`. All read with fallbacks at the point of use, so they can
 be set on any ancestor.
 

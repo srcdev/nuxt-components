@@ -515,19 +515,26 @@ StressTest.parameters = {
   },
 };
 
-const geometryVariants = ["primary", "secondary", "tertiary"] as const;
+const geometryRows = [
+  { key: "primary", label: "primary", variant: "primary", isPill: false },
+  { key: "secondary", label: "secondary", variant: "secondary", isPill: false },
+  { key: "tertiary", label: "tertiary", variant: "tertiary", isPill: false },
+  { key: "primary-pill", label: "primary pill", variant: "primary", isPill: true },
+  { key: "secondary-pill", label: "secondary pill", variant: "secondary", isPill: true },
+  { key: "tertiary-pill", label: "tertiary pill", variant: "tertiary", isPill: true },
+] as const;
 
-// Story-only overlay: a dashed circle around each icon, inset by the pill's icon-side padding. When the icon is
-// concentric with the end cap, the circle traces the inside of the rounded end.
-export const PillGeometry: StoryFn<InputButtonStoryArgs> = () => ({
+// Story-only overlay: a dashed circle around each icon, inset by the button's icon-side padding. When the icon is
+// inset equally on every side, the circle touches the top, bottom and side; on a pill it traces the rounded end.
+export const IconGeometry: StoryFn<InputButtonStoryArgs> = () => ({
   components: { StorybookComponent },
   setup() {
-    return { geometryVariants };
+    return { geometryRows };
   },
   template: `
     <component is="style">
-      .pill-geometry .input-button[data-pill] .input-button-icon { position: relative; }
-      .pill-geometry .input-button[data-pill] .input-button-icon::after {
+      .icon-geometry .input-button:not([data-variant="inline"]) .input-button-icon { position: relative; }
+      .icon-geometry .input-button:not([data-variant="inline"]) .input-button-icon::after {
         content: "";
         position: absolute;
         inset: calc(-1 * var(--_input-button-icon-edge));
@@ -535,31 +542,31 @@ export const PillGeometry: StoryFn<InputButtonStoryArgs> = () => ({
         border-radius: 50%;
         pointer-events: none;
       }
-      .pill-geometry-before {
-        --input-button-pill-icon-edge: var(--button-padding-inline);
-        --input-button-pill-gap: var(--button-icon-gap);
+      .icon-geometry-before {
+        --input-button-icon-edge: var(--button-padding-inline);
+        --input-button-icon-gap: 1.8rem;
       }
     </component>
-    <div class="pill-geometry" style="display: grid; gap: 2.4rem; padding: 3.2rem 2rem;">
+    <div class="icon-geometry" style="display: grid; gap: 2.4rem; padding: 3.2rem 2rem;">
       <p style="margin: 0; max-inline-size: 64rem;">
-        The dashed circle is the icon's inset. When the icon is concentric with the end cap, the circle traces the pill's rounded end.
+        The dashed circle is the icon's inset. When the icon sits as far from the side as from the top and bottom, the circle touches all three; on a pill it traces the rounded end.
       </p>
-      <div v-for="variant in geometryVariants" :key="variant" style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;">
-        <strong style="inline-size: 12rem;">{{ variant }}</strong>
-        <StorybookComponent :variant="variant" is-pill button-text="Approve">
+      <div v-for="row in geometryRows" :key="row.key" style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;">
+        <strong style="inline-size: 14rem;">{{ row.label }}</strong>
+        <StorybookComponent :variant="row.variant" :is-pill="row.isPill" button-text="Approve">
           <template #left><Icon name="mdi:check-circle-outline" class="icon" /></template>
         </StorybookComponent>
-        <StorybookComponent :variant="variant" is-pill button-text="Continue">
+        <StorybookComponent :variant="row.variant" :is-pill="row.isPill" button-text="Continue">
           <template #right><Icon name="mdi:arrow-right" class="icon" /></template>
         </StorybookComponent>
-        <StorybookComponent :variant="variant" is-pill button-text="Book">
+        <StorybookComponent :variant="row.variant" :is-pill="row.isPill" button-text="Book">
           <template #left><Icon name="mdi:calendar" class="icon" /></template>
           <template #right><Icon name="mdi:arrow-right" class="icon" /></template>
         </StorybookComponent>
       </div>
-      <div class="pill-geometry-before" style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;">
-        <strong style="inline-size: 12rem;">Old spacing</strong>
-        <StorybookComponent is-pill button-text="Approve">
+      <div class="icon-geometry-before" style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;">
+        <strong style="inline-size: 14rem;">Old spacing</strong>
+        <StorybookComponent button-text="Approve">
           <template #left><Icon name="mdi:check-circle-outline" class="icon" /></template>
         </StorybookComponent>
         <StorybookComponent is-pill button-text="Continue">
@@ -573,14 +580,14 @@ export const PillGeometry: StoryFn<InputButtonStoryArgs> = () => ({
     </div>
   `,
 });
-PillGeometry.parameters = {
+IconGeometry.parameters = {
   controls: { disable: true },
   docs: {
     description: {
       story:
-        "Pills (`is-pill`) move an icon in from the edge only as far as it sits from the top and bottom, so it's concentric with the rounded end. " +
-        "The gap between icon and label is the text-side padding less the label's half-leading above its capitals. Rectangular buttons keep the global `--button-*` spacing. " +
-        "The last row pins the spacing used before 2026-11-29 (`--button-padding-inline` and `--button-icon-gap` on every side) for comparison: its circles overshoot the end caps and the icons sit visibly inboard.",
+        "A `left` or `right` icon is inset as far from the side as from the top and bottom, so on a pill it's concentric with the rounded end. " +
+        "The gap between icon and label is the text-side padding less the label's half-leading above its capitals. " +
+        "The last row pins the spacing used before 2026-11-29 (`--button-padding-inline` on the icon side, a `1.8rem` gap) for comparison: its circles overshoot the button and the icons sit visibly inboard.",
     },
   },
 };

@@ -42,33 +42,35 @@ The floor (`min-width`/`min-height`) is applied through `:where([data-icon-only]
 that styles `.input-button` with a class selector can make the button smaller: set `min-width`
 and `min-height` to `auto` alongside your own `width`/`height`.
 
-### Pill geometry
-
-A pill (`is-pill`, on `primary`, `secondary` and `tertiary`) with a `left` or `right` icon pulls
-that side in so the icon is **concentric** with the rounded end: it sits as far from the end as
-from the top and bottom. The gap between icon and label matches the label's **optical** padding (the
-text-side padding less its half-leading above the capitals). Rectangular buttons keep the global
-`--button-padding-inline` and `--button-icon-gap`.
-
-| Token | Default | Controls |
-|---|---|---|
-| `--input-button-pill-icon-edge` | `--button-padding-block` plus half of the line box above `--input-icon-size` (≈ `1.22rem`) | `padding-inline` on a pill's icon side |
-| `--input-button-pill-gap` | `max(--button-padding-block, --button-padding-inline − (line box − 0.7 × --button-font-size) / 2)` (≈ `1.24rem`) | Gap between icon and label on a pill |
-
-Both are computed from the global geometry and typography tokens, so changing those keeps the
-pill concentric. The icon size is read from `--input-icon-size`, which sizes `.icon` elements in
-the slots; an icon without that class won't match the calculation.
-
-> **Changed 2026-11-29**: pills used `--button-padding-inline` (`1.8rem`) on the icon side and
-> `--button-icon-gap` (`1.8rem`) between icon and label, so icons sat about `0.6rem` inboard of
-> the rounded end and the label floated away from its icon. Set both tokens above to those values
-> on an ancestor to bring the old spacing back.
-
 > **Changed 2026-11-20**: the icon had a fixed `1.2rem` margin and the button had no real floor,
 > so its size was `--input-icon-size + 2.4rem + borders`, and a bigger icon made the button taller
 > than its neighbours. If a layout was sized around that formula, size it from
 > `--input-min-height` instead. An icon-only button that set its own smaller `width`/`height`
 > without resetting `min-height` now needs `min-width: auto; min-height: auto`.
+
+### Icon geometry
+
+A button (`primary`, `secondary` or `tertiary`, pill or not) with a `left` or `right` icon pulls
+that side in so the icon sits as far from the side as from the top and bottom. On a pill (`is-pill`)
+that makes the icon **concentric** with the rounded end. The gap between icon and label matches the
+label's **optical** padding: the text-side padding less its half-leading above the capitals.
+Label-only and icon-only buttons are unchanged.
+
+| Token | Default | Controls |
+|---|---|---|
+| `--input-button-icon-edge` | `--button-padding-block` plus half of the line box above `--input-icon-size` (≈ `1.22rem`) | `padding-inline` on an icon side (not on `inline` buttons, whose wrappers size them) |
+| `--input-button-icon-gap` | `max(--button-padding-block, --button-padding-inline − (line box − 0.7 × --button-font-size) / 2)` (≈ `1.24rem`) | Gap between icon and label (every variant) |
+
+Both are computed from the global geometry and typography tokens, so changing those keeps the
+icon centred. The icon size is read from `--input-icon-size`, which sizes `.icon` elements in
+the slots; an icon without that class won't match the calculation.
+
+> **Changed 2026-11-29**: buttons used `--button-padding-inline` (`1.8rem`) on the icon side and
+> `--button-icon-gap` (`1.8rem`) between icon and label, so icons sat about `0.6rem` further from
+> the side than from the top and bottom, and the label floated away from its icon. The global
+> `--button-icon-gap` token is retired: InputButton no longer reads it. Set
+> `--input-button-icon-edge: var(--button-padding-inline)` and `--input-button-icon-gap: 1.8rem`
+> on an ancestor to bring the old spacing back.
 
 ### Primary
 

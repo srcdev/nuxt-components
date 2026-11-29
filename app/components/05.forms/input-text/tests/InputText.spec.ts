@@ -1,8 +1,9 @@
 // https://nuxt.com/docs/getting-started/testing#unit-testing
-import { nextTick } from "vue";
+import { h, nextTick } from "vue";
 import type { VueWrapper } from "@vue/test-utils";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import ComponentUnderTest from "../InputText.vue";
+import InputButton from "../../input-button/InputButton.vue";
 
 const initialPropsData = {
   id: "test-input",
@@ -162,5 +163,29 @@ describe("InputText", () => {
     await nextTick();
     expect(wrapper.find("input").classes()).toContain("second-class");
     expect(wrapper.find("input").classes()).not.toContain("first-class");
+  });
+});
+
+describe("InputText icon slot geometry selectors", () => {
+  const iconCell = ".input-text-slot:not(:has(.input-button))";
+  const slotButton = () => h(InputButton, { variant: "inline", buttonText: "Show" });
+
+  it("treats icon slots on both sides as icon cells", async () => {
+    wrapper = await wrapperFactory({}, { left: "<span class='icon'>L</span>", right: "<span class='icon'>R</span>" });
+    expect(wrapper.find(".input-text-slot-left").element.matches(iconCell)).toBe(true);
+    expect(wrapper.find(".input-text-slot-right").element.matches(iconCell)).toBe(true);
+  });
+
+  it("leaves a slot InputButton out of the icon-cell rule", async () => {
+    wrapper = await wrapperFactory({}, { left: "<span class='icon'>L</span>", right: slotButton });
+    expect(wrapper.find(".input-text-slot-right .input-button").exists()).toBe(true);
+    expect(wrapper.find(".input-text-slot-left").element.matches(iconCell)).toBe(true);
+    expect(wrapper.find(".input-text-slot-right").element.matches(iconCell)).toBe(false);
+  });
+
+  it("renders the slot cells as direct neighbours of the input", async () => {
+    wrapper = await wrapperFactory({}, { left: "<span class='icon'>L</span>", right: "<span class='icon'>R</span>" });
+    const children = Array.from((wrapper.element as HTMLElement).children).map((el) => el.className.split(" ").at(-1));
+    expect(children).toEqual(["input-text-slot-left", "input-text", "input-text-slot-right"]);
   });
 });

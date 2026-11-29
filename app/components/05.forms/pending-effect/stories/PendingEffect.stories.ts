@@ -6,6 +6,7 @@ interface PendingEffectStoryArgs {
   isPending: boolean;
   theme: "default" | "success" | "error" | "warning";
   variant: "primary" | "secondary" | "tertiary";
+  isPill: boolean;
   buttonText: string;
   lineColor: string;
   blurColor: string;
@@ -30,6 +31,7 @@ export default {
       options: ["primary", "secondary", "tertiary"],
       table: { category: "Host button" },
     },
+    isPill: { control: "boolean", description: "InputButton is-pill (the line follows the rounded ends)", table: { category: "Host button" } },
     buttonText: { control: "text", table: { category: "Host button" } },
     lineColor: {
       control: "color",
@@ -76,6 +78,7 @@ export default {
     isPending: true,
     theme: "default",
     variant: "primary",
+    isPill: false,
     buttonText: "Submitting",
     lineColor: "",
     blurColor: "",
@@ -111,6 +114,7 @@ const Template: StoryFn<PendingEffectStoryArgs> = (args) => ({
         <InputButton
           :button-text="args.buttonText"
           :variant="args.variant"
+          :is-pill="args.isPill"
           :theme="args.theme"
           :is-pending="args.isPending"
           :has-pending-effect="true"
@@ -121,6 +125,12 @@ const Template: StoryFn<PendingEffectStoryArgs> = (args) => ({
 });
 
 export const Default = Template.bind({});
+
+export const Pill = Template.bind({});
+Pill.args = { isPill: true };
+Pill.parameters = {
+  docs: { description: { story: "On a pill the line is fully round, so it stays concentric with the rounded ends; on other buttons its radius is the button's plus the gap it sits outside it." } },
+};
 
 export const Exaggerated = Template.bind({});
 Exaggerated.args = {
