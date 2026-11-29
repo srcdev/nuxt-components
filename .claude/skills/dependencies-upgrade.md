@@ -5,10 +5,11 @@
 How to bump this layer's dependencies, or a consumer app's, without shipping a supply-chain risk or a
 broken install. `/upgrade-packages` (in the srcdev-nuxt-components repo) runs this procedure. The
 order is fixed: **age-gate → isolate → baseline → phase → verify → plan**. Nothing is applied to the
-real checkout until the user has read the plan.
+real checkout until the user has read the plan. A security fix that can't wait for the age gate has
+its own shorter path: section 8 (`/upgrade-packages emergency <pkg>@<version>`).
 
-Recorded from upgrade passes on 2026-08-19 (Vitest 4), 2026-10-22 (Nuxt 4.6 dry run, deferred) and
-2026-11-18 (Nuxt 4.6.4 dry run).
+Recorded from upgrade passes on 2026-08-19 (Vitest 4), 2026-10-22 (Nuxt 4.6 dry run, deferred),
+2026-11-18 (Nuxt 4.6.4 dry run) and 2026-11-28 (patch pass).
 
 ## 1. Age gate: nothing younger than 7 days
 
@@ -21,13 +22,23 @@ younger than **7 days**: not direct dependencies and not transitive ones.
   major that is at least 7 days old, the newest new major that clears the gate, and any newer version
   it blocked.
 - **Install with the gate on**: `npm install --min-release-age=7` (npm 11.x; `--before=<date>` is the
-  absolute form, and the two can't be combined). It applies to every package npm resolves, so
+  absolute form). Given both, npm uses `--before` and silently ignores `--min-release-age`, `.npmrc`'s
+  included (checked on npm 11.21, 2026-11-29). It applies to every package npm resolves, so
   transitive packages get the same floor. If a pinned direct version is too young, npm errors instead
   of picking another version: re-run `aged-versions.mjs`.
 - To make the gate permanent, add `min-release-age=7` to the project's `.npmrc`. It only affects
   resolution (`npm install`, `npm update`); `npm ci` installs exactly what the lockfile says.
-- A security fix younger than 7 days is the one exception. Take it only when `npm audit` says the
-  advisory is exploitable in this context, and name it in the plan.
+- A security fix younger than 7 days is the one exception, and only when the advisory is reachable
+  here. Section 8 has the criteria and the procedure.
+- A young package can't be let in on its own through a fresh lockfile. Lowering the gate
+  (`--min-release-age=6`) or setting `--before` to its publish time also admits every other version
+  published since, which on 2026-11-28 meant 16 `@inquirer/*` packages and two others beside
+  `release-it`. For a routine bump, if the package clears 7 days within a day or two, test the tree
+  under the looser gate but apply once it clears the normal gate. Diff the two lockfiles' versions to
+  see what else got in. Section 8's targeted install keeps the lockfile and moves only the fix.
+- npm 11.21+ holds back install scripts (`npm warn install-scripts`: `esbuild`, `fsevents`) until
+  approved. Builds, tests and Storybook passed without them on 2026-11-28, because `esbuild`'s
+  binary comes from its platform optional dependency. Don't approve them just to quiet the warning.
 
 ## 2. Isolate: a worktree in the scratchpad
 
@@ -37,7 +48,7 @@ git worktree add <scratchpad>/deps-dry-run -b chore/deps-dry-run-<yyyy-mm> HEAD
 
 Run everything from the worktree root (tools started from a subfolder leave `.nuxt/` and
 `node_modules/` strays there). Never `git stash` to compare old and new code. Never edit a consumer
-repo: to test a consumer, copy it into the scratchpad (step 6).
+repo: if the user asks for a consumer trial, copy it into the scratchpad (step 6).
 
 ## 3. Baseline
 
@@ -105,12 +116,21 @@ All of these, not only the tests:
 
 ## 6. Consumer impact
 
-A layer upgrade isn't done until a consumer app has been tried against it:
+Don't install, build or test consumer apps during an upgrade unless the user asks for it. Some
+consumers need extra resources to run their tests (a database or backend), and the user installs
+each release into the consumers after publishing it, which is where consumer problems get flagged
+and fixed. By default, work out the consumer steps from the layer's own diff (`nuxt`, `overrides`,
+`engines`) and from the published `dependencies` of any other layer they extend
+(`npm view <layer>@<version> dependencies`).
+
+When the user does ask for a consumer trial:
 
 1. Copy a consumer app into the scratchpad (never edit the real repo).
 2. Point its `srcdev-nuxt-components` dependency at the worktree (`npm pack` the worktree and install the
    tarball, so `files` is honoured as it is for a published release).
-3. Build the copy on its current versions first (`npm ci && npm run build`) so new warnings stand out.
+3. Build and test the copy on its current versions first (`npm ci && npm run build`, plus its tests)
+   so new warnings and failures stand out. A consumer suite that needs a database or backend fails the
+   same way before and after, which only a baseline run shows.
 4. Apply the consumer steps from the plan (`nuxt` bump, `overrides`, Node version), reinstall with the age
    gate, then run its tests and build. Check `npm ls nuxt vite vue-router` shows one version each.
 5. Try every consumer, not just one: a consumer that also extends another layer (one that pins its own
@@ -137,6 +157,106 @@ what was held back and why, the audit findings each phase closes, the consumer s
 for the release notes. Apply it only after the user agrees. The user runs git (commit, push,
 release) themselves.
 
+## 8. Emergency security fix (outside the age gate)
+
+The age gate trades a few days' exposure to a known bug for protection from a compromised release.
+When the known bug is the bigger risk, take the fix early, but let in only the fix: keep the
+lockfile, move one package, and check that release by hand, since the gate isn't checking it.
+Rehearsed 2026-11-29 on npm 11.21 with a direct bump and a transitive override: each moved exactly
+one lockfile entry.
+
+### When it applies
+
+All four must hold. If any doesn't, wait for the gate and list the advisory in the next pass's plan.
+
+1. **Severity**: high or critical, or moderate with a public exploit.
+2. **Reachable**: the package ships to consumers (`npm ls <pkg> --omit=dev` finds it), or a dev tool
+   feeds it untrusted input (a dev server reachable from a network, a parser of downloaded files),
+   and the vulnerable code path is one we or a dependency actually call. A denial of service in
+   code nothing here runs (the `release-it` → `basic-ftp` FTP listing parser, 2026-11-28) doesn't
+   qualify.
+3. **No workaround**: no config change, disabled feature or dropped dependency closes it while the
+   fix ages.
+4. **The fix is younger than 7 days.** If it's older, run a normal pass and fast-track it.
+
+The user decides. Put the four answers in front of them before installing anything.
+
+### 1. Identify the smallest fix
+
+- The patched range: `npm audit --json` (each advisory's `range`, and its GHSA page for "Patched
+  versions").
+- The root package: `npm ls <pkg>`. If every parent pins exactly (see the traps table), the fix is an
+  override, not a parent bump.
+- Prefer a patch release on the line already installed. A new major is a normal pass.
+
+### 2. Check the release before installing it
+
+```bash
+npm view <pkg>@<old> _npmUser dist.attestations scripts dependencies
+npm view <pkg>@<new> _npmUser dist.attestations scripts dependencies
+npm diff --diff=<pkg>@<old> --diff=<pkg>@<new> --diff-name-only
+npm diff --diff=<pkg>@<old> --diff=<pkg>@<new>                # small, and reads like the fix
+```
+
+Compare the two `npm view` results. `_npmUser` should be the same publisher as before (a CI
+publisher such as `GitHub Actions <npm-oidc-no-reply@github.com>` is normal if the old version had
+it too). `dist.attestations` (provenance) should be present if it was before. `scripts` lists dev
+scripts as well: only `preinstall`, `install`, `postinstall` and `prepare` run on install, and none
+should be new. `dependencies` should gain nothing unexpected.
+Also confirm the upstream repo has a matching tag or release that names the advisory. Stop and ask
+the user on any surprise: a new publisher, provenance that disappeared, a new install script or
+dependency, or a diff much bigger than the fix.
+
+### 3. Install the fix alone
+
+In a scratchpad worktree from `HEAD` (section 2), `npm ci` first so `node_modules` matches the
+committed lockfile, then save a copy of the lockfile and install with `--before` one minute after
+the fix's publish time. Keeping the lockfile means nothing else re-resolves. `--before` caps any new
+dependency the fix brings to versions older than the fix itself. **Never delete the lockfile on
+this path**: a fresh resolve is the full-tree change the gate exists to stop.
+
+```bash
+cp package-lock.json <scratchpad>/lock-before.json
+B=$(npm view <pkg> time --json | node -e 'const t=JSON.parse(require("fs").readFileSync(0));console.log(new Date(new Date(t[process.argv[1]]).getTime()+60000).toISOString())' <new>)
+
+# a direct dependency
+npm install <pkg>@<new> --save-exact --before=$B
+
+# a transitive one: add "overrides": { "<pkg>": "<new>" } to package.json, then
+npm install --before=$B
+```
+
+(`npm view <pkg> time.<version>` doesn't work: the dots in the version read as a path.)
+
+### 4. Prove only the fix moved
+
+```bash
+node -e '
+const a=require(process.argv[1]).packages,b=require("./package-lock.json").packages;
+for (const k of new Set([...Object.keys(a),...Object.keys(b)])) if(k&&a[k]?.version!==b[k]?.version) console.log(k,a[k]?.version,"->",b[k]?.version)' <scratchpad>/lock-before.json
+```
+
+Only the fixed package, and any dependency it newly added, may appear. Anything else means
+something re-resolved: put the saved lockfile back and find out why before going on.
+
+### 5. Verify
+
+`npm audit signatures`, `npm audit` (the advisory is gone), `npm ls <pkg>` (one version), then
+`npm run prepare`, `npm run test:run`, `npm run lint`, `npm run build`, `npm run storybook:build` and
+the lockfile stub check (section 5). Skip the phases and the two clean installs, since a clean
+install re-resolves the whole tree.
+
+### 6. Record it and plan the follow-up
+
+- The plan and the release notes name the advisory (GHSA id), the package and version, why it was
+  reachable, and that it went in under the gate with the step 2 checks.
+- Add a release section to skill `consumer-layer-upgrade.md` marked as a security release, with
+  any override consumers must copy (they don't inherit overrides). Consumers will hit the age gate
+  on the layer release itself, so point them at that skill's "Security releases" section.
+- Follow-up for the next normal pass, once the fix is 7 days old: drop an emergency override if
+  the parents' ranges now resolve the fixed version, and let the fresh-lockfile procedure confirm
+  the whole tree.
+
 ## Known upgrade traps
 
 Check these first when a bump breaks things.
@@ -161,5 +281,6 @@ Check these first when a bump breaks things.
 | Tests time out under full-suite load only | Heavier environment setup after a Vitest/test-utils major | Raise `testTimeout` in `vitest.config.mts` |
 | `npm install` on CI: `ERR_INVALID_ARG_TYPE` / `"from" argument` | Stale restored build cache vs a new lockfile | Redeploy without the build cache |
 | Linux install: `npm error Invalid Version:` | Versionless optional-binding stub in the lockfile | Node 24 / npm 11 on the deploy platform; patch the stub if it persists |
+| An advisory survives a fresh lockfile although the fixed transitive version clears the gate (`basic-ftp` 5.3.1 under `release-it` 21.1.2) | Every link in the chain is exact-pinned (`release-it` → `proxy-agent` 8.0.2 → `pac-proxy-agent` 9.1.0 → `get-uri` 8.0.1 → `basic-ftp`), so npm can't move any of them | Trace with `npm ls <pkg>` and `npm view <parent>@<v> dependencies`; bump the root package. Don't override a dev-only chain |
 | Package bumped by an editor extension now under devDependencies | The tool moved sections | `git diff package.json` after every tool-driven bump |
 | `@nuxt/fonts` 1.x production font URLs | Fonts served from `/_nuxt/_fonts/` instead of `/_fonts/` | Check caching/CSP rules that name `/_fonts` |

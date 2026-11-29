@@ -36,6 +36,73 @@ checklist.
 5. **Refresh the layer's copies**: snippets and Claude skills/rules (rule `layer-setup-copies.md`).
 6. **Check**: `npm ls nuxt vite vue-router` prints one version of each, and `npm run build` passes.
 
+## Security releases (outside the age gate)
+
+Some layer releases ship an urgent security fix (skill `dependencies-upgrade.md`
+(srcdev-nuxt-components), section 8). Their release section below is marked **security release**.
+The layer release itself is younger than 7 days, so `npm install --min-release-age=7` (or
+`min-release-age` in `.npmrc`) refuses it. Install it without re-resolving the rest of the app:
+
+1. **Keep the lockfile.** Don't delete `package-lock.json` or `node_modules`; a fresh resolve would
+   pull in every young version the gate normally holds back. Start from a clean install of what's
+   committed (`npm ci`), then save a copy of the lockfile:
+
+   ```bash
+   npm ci
+   cp package-lock.json /tmp/lock-before.json
+   ```
+
+2. **Edit `package.json`**: set `srcdev-nuxt-components` to the release's exact version, and copy
+   any override the release section lists. `nuxt` and the rest of `overrides` only change if that
+   section says so.
+
+3. **Install with `--before` one minute after the layer release was published.** That lets in the
+   layer and the fix it brings, and nothing published after them. `--before` takes precedence over
+   `--min-release-age` and `.npmrc`, so there's nothing to switch off:
+
+   ```bash
+   B=$(npm view srcdev-nuxt-components time --json | node -e 'const t=JSON.parse(require("fs").readFileSync(0));console.log(new Date(new Date(t[process.argv[1]]).getTime()+60000).toISOString())' <version>)
+   npm install --before=$B
+   ```
+
+4. **Check only the layer and the fix moved**:
+
+   ```bash
+   node -e '
+   const a=require("/tmp/lock-before.json").packages,b=require("./package-lock.json").packages;
+   for (const k of new Set([...Object.keys(a),...Object.keys(b)])) if(k&&a[k]?.version!==b[k]?.version) console.log(k,a[k]?.version,"->",b[k]?.version)'
+   ```
+
+   Expect `srcdev-nuxt-components`, the package the release section names, and anything those newly
+   depend on. If anything else moved, restore the saved lockfile (`cp /tmp/lock-before.json
+   package-lock.json && npm ci`) and look into it before going on.
+
+5. **Verify**: `npm audit` no longer lists the advisory, `npm ls nuxt vite vue-router` prints one
+   version of each, and the app's tests and `npm run build` pass. Then refresh the layer's copies
+   (Every upgrade, step 5).
+
+The next ordinary layer upgrade goes back to the fresh-lockfile install in Every upgrade, step 4.
+
+## Upgrading to the vue-router 5.5.1 release (from 9.9.12 or earlier)
+
+Patch dependency bumps only. Nuxt stays at 4.6.4 and Node at `>=24.15.0`. The one app-side change
+is the `vue-router` override:
+
+```json
+"overrides": {
+  "vue-router": "5.5.1"
+}
+```
+
+Change that one value and leave the rest of the block as it is (the full block is in "Every
+upgrade", step 3). Then reinstall from a fresh lockfile with the age gate.
+
+A build may now log `[NDT_DEP_0005] addCustomTab is deprecated`. It comes from `@nuxt/icon` and
+`@nuxt/scripts` calling a deprecated `@nuxt/devtools-kit` API. It's harmless, and there's nothing to
+change in the app.
+
+Check: `npm ls vue-router` prints `5.5.1` only, and `npm run build` passes.
+
 ## Upgrading to the OverlineText release (from 9.9.6 or earlier)
 
 Breaking. `EyebrowText` is now `OverlineText`, and every "eyebrow" name in the layer's public API

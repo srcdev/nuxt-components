@@ -51,6 +51,11 @@ Steps:
 - **`skill-name` skill** — new/updated: what it covers
 ```
 
+If the release includes an emergency security fix taken under the age gate (skill
+`dependencies-upgrade.md`, section 8), open with a `### Security` section above **New**: the
+advisory (GHSA id), the package and version, and a pointer to the "Security releases" steps in
+`consumer-layer-upgrade.md`, because consumers' age gate will refuse this release otherwise.
+
 ## Never name consumer apps
 
 This repo and its npm package are public. Never name a consuming app, client site or repo (or its file paths, page names, or domain) in the output. Refer to them generically: "a consumer app", "consumers overriding this token", "one consumer still uses the old name". This holds even when the change was prompted by a specific consumer or the diff context mentions one; the private consumer map lives in personal memory only.
