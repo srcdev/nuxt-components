@@ -363,3 +363,92 @@ StressTest.parameters = {
     },
   },
 };
+
+const geometrySizes = ["sm", "md", "lg"] as const;
+
+// Story-only overlay: a dashed circle around each icon, inset by the icon-side padding plus the border.
+// When the icon is concentric with the end cap, the circle sits exactly on the pill's rounded end.
+export const PillGeometry: StoryFn<StoryArgs> = (args) => ({
+  components: { StorybookComponent },
+  setup() {
+    return { args, geometrySizes };
+  },
+  template: `
+    <component is="style">
+      .pill-geometry .display-pill-icon { position: relative; }
+      .pill-geometry .display-pill-icon::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * (var(--_padding-inline-icon) + var(--display-pill-border-width, 0.1rem)));
+        border: 1px dashed currentColor;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .pill-geometry-scaled {
+        --display-pill-font-size: 3.2rem;
+        --display-pill-icon-size: 4rem;
+      }
+      .pill-geometry-before {
+        --display-pill-padding-inline-icon: 1.6rem;
+        --display-pill-gap: 1.4rem;
+      }
+    </component>
+    <div class="pill-geometry" style="display: grid; gap: 2.4rem; padding: 3.2rem 2rem; font: 1.4rem sans-serif;">
+      <p style="margin: 0; max-inline-size: 64rem;">
+        The dashed circle is the icon's inset. When the icon is concentric with the end cap, the circle traces the pill's rounded end exactly.
+      </p>
+      <div
+        v-for="size in geometrySizes"
+        :key="size"
+        style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;"
+      >
+        <strong style="inline-size: 12rem;">{{ size }}</strong>
+        <StorybookComponent label="Approve" :size="size" :variant="args.variant">
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+        <StorybookComponent label="Approve" :size="size" :variant="args.variant" reversed>
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+        <StorybookComponent :size="size" :variant="args.variant">
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+      </div>
+      <div class="pill-geometry-scaled" style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;">
+        <strong style="inline-size: 12rem;">Scaled up</strong>
+        <StorybookComponent label="Approve" :variant="args.variant">
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+        <StorybookComponent label="Approve" :variant="args.variant" reversed>
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+        <StorybookComponent :variant="args.variant">
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+      </div>
+      <div class="pill-geometry-scaled pill-geometry-before" style="display: flex; align-items: center; gap: 2.4rem; flex-wrap: wrap;">
+        <strong style="inline-size: 12rem;">Scaled up, old spacing</strong>
+        <StorybookComponent label="Approve" :variant="args.variant">
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+        <StorybookComponent label="Approve" :variant="args.variant" reversed>
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+        <StorybookComponent :variant="args.variant">
+          <template #icon><Icon name="material-symbols:check-circle-outline" /></template>
+        </StorybookComponent>
+      </div>
+    </div>
+  `,
+});
+PillGeometry.args = { variant: "primary" };
+PillGeometry.parameters = {
+  controls: { include: ["variant"] },
+  docs: {
+    description: {
+      story:
+        "The icon's inline inset matches its block inset, so it sits concentric with the pill's rounded end and an icon-only pill is a circle. " +
+        "The gap is the text-side padding less the label's half-leading above its capitals, so the space between icon and label reads the same as the space after the label. " +
+        "The last row pins the spacing used before 2026-11-29 (icon side 0.4 × icon size, gap 0.35 × icon size) for comparison: its circles overshoot the end cap and the icon-only pill is wider than tall.",
+    },
+  },
+};

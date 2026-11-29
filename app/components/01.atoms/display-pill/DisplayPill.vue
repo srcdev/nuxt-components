@@ -74,22 +74,28 @@ watch(
       --display-pill-padding-inline,
       calc(var(--_icon-size) * var(--display-pill-padding-inline-ratio, 0.7))
     );
-    --_padding-inline-icon: var(
-      --display-pill-padding-inline-icon,
-      calc(var(--_icon-size) * var(--display-pill-padding-inline-icon-ratio, 0.4))
-    );
     --_padding-block: var(
       --display-pill-padding-block,
       calc(var(--_icon-size) * var(--display-pill-padding-block-ratio, 0.3))
     );
+    /* Concentric: the icon's inline inset matches its block inset, centring it in the end cap. */
+    --_padding-inline-icon: var(
+      --display-pill-padding-inline-icon,
+      calc(var(--_padding-block) + (max(1em, var(--_icon-size)) - var(--_icon-size)) / 2)
+    );
 
     display: inline-flex;
     align-items: center;
-    gap: var(--display-pill-gap, calc(var(--_icon-size) * var(--display-pill-gap-ratio, 0.35)));
+    /* Optical gap: the text-side padding less the label's half-leading above its capitals. */
+    gap: var(--display-pill-gap, max(var(--_padding-block), var(--_padding-inline) - 0.15em));
+
+    @supports (width: 1cap) {
+      gap: var(--display-pill-gap, max(var(--_padding-block), var(--_padding-inline) - (1em - 1cap) / 2));
+    }
+
     padding-block: var(--_padding-block);
     padding-inline: var(--_padding-inline);
 
-    /* Icons carry their own whitespace, so the icon side gets less padding. */
     &[data-icon-position="start"] {
       padding-inline: var(--_padding-inline-icon) var(--_padding-inline);
     }

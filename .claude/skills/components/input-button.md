@@ -66,6 +66,11 @@ Colour tokens are `--input-button-{variant}-{property}` with `--theme-*` fallbac
 typography are the global `--button-*` tokens. Full reference:
 `app/components/05.forms/input-button/CONSUMER-STYLING.md`.
 
+Pills with a `left`/`right` icon (2026-11-29) pull that side in to `--input-button-pill-icon-edge`
+so the icon is concentric with the rounded end, and use `--input-button-pill-gap` (the label's
+optical padding) between icon and label. Both derive from the global `--button-*` and
+`--input-icon-size` tokens; rectangular buttons are unchanged. See the `PillGeometry` story.
+
 Long labels wrap inside the button (`--input-button-text-white-space` defaults to `normal`, and
 unbroken strings break anywhere). Set it to `nowrap` to keep a label on one line; it then widens
 the button instead. Button text is never line-clamped.

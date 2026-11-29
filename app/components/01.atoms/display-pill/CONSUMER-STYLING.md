@@ -75,23 +75,41 @@ narrow space, set `none`.
 
 ### Spacing
 
-Padding and gap are the pill's icon size times a ratio, so every size (and any custom icon size)
-keeps the same proportions. Tune a **ratio** to change spacing across all sizes, or set the
-**absolute** token to pin one length (it then applies to every size).
+Block and text-side padding are the pill's icon size times a ratio, so every size (and any custom
+icon size) keeps the same proportions. Tune a **ratio** to change spacing across all sizes, or set
+the **absolute** token to pin one length (it then applies to every size). The icon-side padding and
+the gap are derived from those two, so they follow along.
 
 | Ratio token | Default | Result (`sm` / `md` / `lg`) | Absolute override | Controls |
 |---|---|---|---|---|
 | `--display-pill-padding-inline-ratio` | `0.7` | ≈ `0.84` / `0.98` / `1.12rem` | `--display-pill-padding-inline` | `padding-inline` (both sides of a label-only pill; the non-icon side otherwise) |
-| `--display-pill-padding-inline-icon-ratio` | `0.4` | ≈ `0.48` / `0.56` / `0.64rem` | `--display-pill-padding-inline-icon` | `padding-inline` on the icon side (both sides of an icon-only pill), tighter because icons carry their own whitespace |
 | `--display-pill-padding-block-ratio` | `0.3` | ≈ `0.36` / `0.42` / `0.48rem` | `--display-pill-padding-block` | `padding-block` |
-| `--display-pill-gap-ratio` | `0.35` | ≈ `0.42` / `0.49` / `0.56rem` | `--display-pill-gap` | Gap between icon and label |
 
+| Derived token | Default | Result (`sm` / `md` / `lg`) | Controls |
+|---|---|---|---|
+| `--display-pill-padding-inline-icon` | the block padding, plus half of any height the label adds above the icon | ≈ `0.36` / `0.42` / `0.48rem` | `padding-inline` on the icon side (both sides of an icon-only pill) |
+| `--display-pill-gap` | `max(block padding, text-side padding − (1em − 1cap) / 2)` | ≈ `0.69` / `0.80` / `0.91rem` | Gap between icon and label |
+
+The icon side is **concentric**: the icon sits as far from the pill's end as from its top and
+bottom, so it's centred in the rounded end and an icon-only pill is a circle. The **gap** is the
+text-side padding less the label's half-leading above its capital letters, so the space between
+icon and label reads the same as the space after the label. Browsers without the `cap` unit
+(Safari before 17.2) approximate cap height as `0.7em`. Setting either token pins it and drops the
+derivation; set the block padding instead to keep the icon concentric.
+
+> **Changed 2026-11-29**: `--display-pill-padding-inline-icon-ratio` (`0.4`) and
+> `--display-pill-gap-ratio` (`0.35`) are removed. The icon side was wider than the block padding,
+> so icons sat about 0.14rem off centre in the rounded end and icon-only pills were slightly oval;
+> the gap was half the text-side padding, tighter than it looked. Icon-side padding is smaller
+> (`md` `0.56rem` → `0.42rem`) and the gap wider (`md` `0.49rem` → `0.80rem`). To get the old
+> spacing back, set `--display-pill-padding-inline-icon` and `--display-pill-gap` per size.
+>
 > **Changed 2026-09-27**: spacing used to be hand-set per size (`--display-pill-padding-inline-sm`,
 > `-lg`, etc., now removed). It's now derived from the icon size; results are within about 0.1rem
 > of the old values, except `lg` block padding (`0.6rem` → `0.48rem`), which was out of proportion.
 
 Private tokens (not public API): `--_background`, `--_text-colour`, `--_border-colour`, `--_ring-colour`, `--_font-size`, `--_padding-inline`,
-`--_padding-block`, `--_padding-inline-icon` (derived from `--_icon-size`), `--_icon-size`, swapped by the size and variant attributes.
+`--_padding-block` (derived from `--_icon-size`), `--_padding-inline-icon` (derived from `--_padding-block`), `--_icon-size`, swapped by the size and variant attributes.
 
 > **Changed 2026-10-06**: a pill is capped at its container's width (`max-inline-size: 100%`), and a
 > label too long for it ends in an ellipsis instead of overflowing. Short labels are unaffected.

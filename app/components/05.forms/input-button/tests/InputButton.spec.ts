@@ -381,3 +381,35 @@ describe("InputButton readonly and reactivity", () => {
     expect(wrapper.classes()).toContain("updated");
   });
 });
+
+describe("InputButton pill icon selectors", () => {
+  const leftIcon = '<span class="icon">L</span>';
+  const rightIcon = '<span class="icon">R</span>';
+
+  it("keeps icon wrappers as direct children for the concentric pill padding", async () => {
+    const wrapper = await mountSuspended(InputButton, {
+      props: { isPill: true, buttonText: "Approve" },
+      slots: { left: leftIcon, right: rightIcon },
+    });
+    expect(wrapper.element.querySelector(':scope > [data-slot="left"]')).not.toBeNull();
+    expect(wrapper.element.querySelector(':scope > [data-slot="right"]')).not.toBeNull();
+  });
+
+  it("still finds the icon wrappers when the pending effect renders first", async () => {
+    const wrapper = await mountSuspended(InputButton, {
+      props: { isPill: true, buttonText: "Approve", isPending: true, hasPendingEffect: true },
+      slots: { left: leftIcon, right: rightIcon },
+    });
+    expect(wrapper.element.querySelector(':scope > [data-slot="left"]')).not.toBeNull();
+    expect(wrapper.element.querySelector(':scope > [data-slot="right"]')).not.toBeNull();
+  });
+
+  it("renders no left or right wrapper for an icon-only pill", async () => {
+    const wrapper = await mountSuspended(InputButton, {
+      props: { isPill: true, buttonText: "Approve" },
+      slots: { left: leftIcon, iconOnly: rightIcon },
+    });
+    expect(wrapper.element.querySelector(':scope > [data-slot="left"]')).toBeNull();
+    expect(wrapper.element.querySelector(':scope > [data-slot="icon-only"]')).not.toBeNull();
+  });
+});
