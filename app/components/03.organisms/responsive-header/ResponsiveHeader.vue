@@ -996,6 +996,8 @@ watch(
 
           .main-navigation-link {
             display: flex;
+            /* Centre the fixed-size icon on the label; the default stretch pins it to the top */
+            align-items: center;
             gap: var(--responsive-header-link-icon-gap, 6px);
             white-space: nowrap;
             font-size: var(--responsive-header-link-font-size, inherit);
@@ -1035,6 +1037,7 @@ watch(
 
             .has-toggle-icon {
               display: flex;
+              align-items: center;
               gap: var(--responsive-header-link-icon-gap, 6px);
               white-space: nowrap;
 
