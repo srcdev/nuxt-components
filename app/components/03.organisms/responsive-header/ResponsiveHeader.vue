@@ -49,7 +49,7 @@
             @click="handleAnchorClick($event, link.path)"
           >
             <Icon v-if="link.iconName" :name="link.iconName" class="decorator-icon" aria-hidden="true" />
-            {{ link.name }}
+            <span class="main-navigation-link-label">{{ link.name }}</span>
           </a>
           <NuxtLink
             v-else-if="link.path"
@@ -58,7 +58,7 @@
             :to="link.path"
           >
             <Icon v-if="link.iconName" :name="link.iconName" class="decorator-icon" aria-hidden="true" />
-            {{ link.name }}
+            <span class="main-navigation-link-label">{{ link.name }}</span>
           </NuxtLink>
           <details v-else ref="navigationDetails" class="main-navigation-details" :name="detailsGroupName">
             <summary
@@ -71,8 +71,7 @@
             >
               <Icon name="mdi:chevron-down" class="icon" :aria-hidden="true" />
               <Icon v-if="link.iconName" :name="link.iconName" class="decorator-icon" aria-hidden="true" />
-
-              {{ link.childLinksTitle ?? link.name }}
+              <span class="main-navigation-link-label">{{ link.childLinksTitle ?? link.name }}</span>
             </summary>
             <div class="main-navigation-sub-nav" @mouseenter="handleSubNavHover" @click="closeOnLinkClick">
               <ul class="main-navigation-sub-nav-list">
@@ -1024,6 +1023,12 @@ watch(
             flex-shrink: 0;
             width: var(--responsive-header-link-icon-size, 1.35em);
             height: var(--responsive-header-link-icon-size, 1.35em);
+          }
+
+          /* Centre the icon on the visible capitals, not the font's line box; icon-less links keep their height. */
+          .main-navigation-link.has-icon .main-navigation-link-label,
+          .has-toggle-icon .main-navigation-link-label {
+            text-box: trim-both cap alphabetic;
           }
 
           .main-navigation-details {

@@ -68,6 +68,14 @@ Link and dropdown text is never line-clamped: it names where the link goes. Long
 wrap inside the dropdown and overflow panels; in the top bar, an item too wide to fit moves to the
 overflow menu.
 
+> **Changed 2026-11-30**: a top-bar link's or summary's label is now wrapped in
+> `.main-navigation-link-label`. Beside an icon it's trimmed to cap height and baseline
+> (`text-box: trim-both cap alphabetic`), so the icon centres on the visible capitals whatever the
+> font's ascent and descent; it previously sat high next to tall-ascent faces such as Newsreader.
+> Links with an icon can be slightly shorter where the font's line box was taller than the icon.
+> Icon-less links are unchanged. Firefox doesn't support `text-box` yet and keeps the old alignment.
+> App CSS that targeted the bare text node's position (rare) should target the span.
+>
 > **Changed 2026-10-26**: overflow rows show the item's `iconName` before the label (as in the top
 > bar), and fill the panel when `--responsive-header-overflow-nav-inline-size` gives it a width
 > (they stopped at the widest label). For text-only overflow rows, set `--overflow-nav-link-icon-size`

@@ -5,13 +5,13 @@ exports[`ResponsiveHeader > renders correct HTML structure with default props 1`
   <nav class="main-navigation is-animated" aria-label="Main navigation">
     <ul class="main-navigation-list">
       <li class="main-navigation-item visually-hidden is-active" data-group-key="firstNav" data-local-index="0"><a href="/" class="main-navigation-link">
-          <!--v-if--> Home
+          <!--v-if--><span class="main-navigation-link-label">Home</span>
         </a></li>
-      <li class="main-navigation-item visually-hidden" data-group-key="firstNav" data-local-index="1"><a href="/about" class="main-navigation-link has-icon"><span class="iconify i-mdi:home decorator-icon" aria-hidden="true"></span> About</a></li>
+      <li class="main-navigation-item visually-hidden" data-group-key="firstNav" data-local-index="1"><a href="/about" class="main-navigation-link has-icon"><span class="iconify i-mdi:home decorator-icon" aria-hidden="true"></span><span class="main-navigation-link-label">About</span></a></li>
       <li class="main-navigation-item visually-hidden" data-group-key="firstNav" data-local-index="2">
         <details class="main-navigation-details" name="responsive-header-v-0-0">
           <summary class="main-navigation-details-summary has-toggle-icon" aria-label="UI Components submenu"><span class="iconify i-mdi:chevron-down icon" aria-hidden="true"></span>
-            <!--v-if--> UI Components
+            <!--v-if--><span class="main-navigation-link-label">UI Components</span>
           </summary>
           <div class="main-navigation-sub-nav">
             <ul class="main-navigation-sub-nav-list">
@@ -24,7 +24,7 @@ exports[`ResponsiveHeader > renders correct HTML structure with default props 1`
     </ul>
     <ul class="main-navigation-list">
       <li class="main-navigation-item visually-hidden" data-group-key="secondNav" data-local-index="0"><a href="/contact" class="main-navigation-link">
-          <!--v-if--> Contact
+          <!--v-if--><span class="main-navigation-link-label">Contact</span>
         </a></li>
     </ul>
     <div aria-hidden="true" class="nav-indicator-hovered"></div>
