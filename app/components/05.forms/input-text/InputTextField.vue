@@ -149,9 +149,10 @@ watch(
 );
 
 const testDirty = () => {
-  const watchValue = modelValue.value ?? "";
+  // v-model on a type="number" input hands back a number, so compare as text.
+  const watchValue = String(modelValue.value ?? "");
 
-  if (!isDirty.value && typeof watchValue === "string" && watchValue.length > 0) {
+  if (!isDirty.value && watchValue.length > 0) {
     isDirty.value = true;
   }
 };

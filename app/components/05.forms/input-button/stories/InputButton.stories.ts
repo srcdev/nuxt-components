@@ -370,8 +370,8 @@ NuxtIconOnlyComponent.parameters = {
   docs: { description: { story: "Icon-only with an `<Icon>`; the accessible name still comes from `button-text`." } },
 };
 
-// Composition check, not a props demo: confirms InputButton's --button-min-height (defaults
-// to var(--input-min-height)) actually keeps it height-aligned with an inline text input, the
+// Composition check, not a props demo: confirms InputButton's --button-min-height (derived so the
+// button totals a bordered field's height) actually keeps it height-aligned with an inline text input, the
 // most common "usual suspect" pairing (e.g. newsletter signup, search bar). Textareas are the
 // deliberate exception to this alignment and aren't part of this story.
 const InlineTemplate: StoryFn = () => ({
@@ -399,7 +399,7 @@ InlineWithTextInput.parameters = {
   controls: { disable: true },
   docs: {
     description: {
-      story: "Composition check: `--button-min-height` defaults to `--input-min-height`, so the button lines up with an inline text input. Controls do nothing here.",
+      story: "Composition check: `--button-min-height` is derived so the button's total height matches a bordered field (`--input-min-height` plus both field borders), so it lines up with an inline text input. Controls do nothing here.",
     },
   },
 };

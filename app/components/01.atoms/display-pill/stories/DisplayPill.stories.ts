@@ -108,6 +108,7 @@ const Template: StoryFn<StoryArgs> = (args) => ({
       ${usedByNote}
       <StorybookComponent
         :tag="args.tag"
+        :href="args.tag === 'a' ? '#' : undefined"
         :label="args.label"
         :size="args.size"
         :variant="args.variant"
@@ -137,6 +138,7 @@ export const AllVariants: StoryFn<StoryArgs> = (args) => ({
         v-for="variant in variants"
         :key="variant"
         :tag="args.tag"
+        :href="args.tag === 'a' ? '#' : undefined"
         :label="variant"
         :size="args.size"
         :variant="variant"
@@ -166,6 +168,7 @@ const tokenShowcase =
         v-for="variant in variants"
         :key="variant"
         :tag="args.tag"
+        :href="args.tag === 'a' ? '#' : undefined"
         :label="variant"
         :size="args.size"
         :variant="variant"
@@ -274,6 +277,25 @@ RingedTwoTone.parameters = {
         "(--display-pill-ring-width: 0.2rem; --display-pill-ring-colour defaults to the pill's background). The neutral pill is inverted, so its border is light and its ring dark. " +
         "The ring control (a CSS token, not a prop) swaps the ring to each variant's -02 step, a shade darker than the fill, so it reads as a separate ring. " +
         "The ring is a box-shadow, so it takes no layout space: leave room around ringed pills with gap or margin.",
+    },
+  },
+};
+
+export const OffsetOutline = tokenShowcase(`
+  --display-pill-outline: 0.1rem dashed currentColor;
+  --display-pill-outline-offset: 0.3rem;
+  --display-pill-focus-ring-width: 0.3rem;
+  --display-pill-focus-ring-offset: 0.4rem;
+`);
+OffsetOutline.storyName = "Offset outline and focus ring tokens";
+OffsetOutline.args = { tag: "button" };
+OffsetOutline.argTypes = showcaseArgTypes;
+OffsetOutline.parameters = {
+  docs: {
+    description: {
+      story:
+        "A decorative dashed outline set with --display-pill-outline and --display-pill-outline-offset, on button pills so Tab shows the focus ring " +
+        "(--display-pill-focus-ring-width and -offset, widened here) replacing it. Safari before 16.4 draws outlines rectangular, ignoring the radius.",
     },
   },
 };

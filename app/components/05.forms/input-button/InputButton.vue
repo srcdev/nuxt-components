@@ -3,8 +3,9 @@
     :is="tag"
     :type="!isLink ? props.type : undefined"
     :href="isLink ? props.href : undefined"
-    :readonly="!isLink ? props.readonly : undefined"
-    :aria-disabled="!isLink && props.readonly ? 'true' : undefined"
+    :aria-disabled="readonly || isPending ? 'true' : undefined"
+    :aria-busy="isPending ? 'true' : undefined"
+    :data-readonly="readonly ? '' : undefined"
     data-testid="input-button"
     :data-theme="theme"
     :data-variant="variant"
@@ -15,14 +16,16 @@
     :data-icon-only="hasIconOnlySlot() ? '' : undefined"
     class="input-button"
     :class="elementClasses"
-    @click.capture="guardReadonly"
+    @click.capture="guardInactive"
   >
     <PendingEffect v-if="hasPendingEffect" :theme="theme" />
 
     <span v-if="hasLeftSlot()" class="input-button-icon" data-slot="left">
       <slot name="left"></slot>
     </span>
-    <span class="input-button-text" :class="{ 'sr-only': hasIconOnlySlot() }">{{ buttonText }}</span>
+    <span v-if="buttonText || hasIconOnlySlot()" class="input-button-text" :class="{ 'sr-only': hasIconOnlySlot() }">{{
+      buttonText
+    }}</span>
     <span v-if="hasRightSlot()" class="input-button-icon" data-slot="right">
       <slot name="right"></slot>
     </span>
@@ -87,11 +90,18 @@ const hasLeftSlot = () => Boolean(slots.left && !slots.iconOnly);
 const hasRightSlot = () => Boolean(slots.right && !slots.iconOnly);
 const hasIconOnlySlot = () => Boolean(slots.iconOnly);
 
-const guardReadonly = (event: MouseEvent) => {
-  if (!props.readonly) return;
+// Readonly and pending buttons stay focusable but swallow activation (mouse, touch, Enter, Space) before any consumer @click.
+const guardInactive = (event: MouseEvent) => {
+  if (!props.readonly && !props.isPending) return;
   event.preventDefault();
   event.stopImmediatePropagation();
 };
+
+onMounted(() => {
+  if (hasIconOnlySlot() && !props.buttonText.trim()) {
+    console.warn("[InputButton] An iconOnly button needs button-text: it is the button's only accessible name.");
+  }
+});
 
 const { elementClasses, resetElementClasses } = useStyleClassPassthrough(props.styleClassPassthrough);
 
@@ -149,21 +159,21 @@ watch(
     /* Primary is filled, secondary outlined, tertiary text-only; inline has no colours (wrappers style it).
        Primary and secondary carry a light shadow ring; hover draws the outline over its inner edge. */
     &[data-variant="primary"] {
-      --_surface: var(--input-button-primary-surface, var(--theme-surface));
-      --_surface-hover: var(--input-button-primary-surface-hover, color-mix(in oklab, var(--_surface) 85%, black));
-      --_primary-border-hover: var(--input-button-primary-border-hover, var(--_surface-hover));
+      --_input-button-surface: var(--input-button-primary-surface, var(--theme-surface));
+      --_input-button-surface-hover: var(--input-button-primary-surface-hover, color-mix(in oklab, var(--_input-button-surface) 85%, black));
+      --_input-button-primary-border-hover: var(--input-button-primary-border-hover, var(--_input-button-surface-hover));
 
-      background-color: var(--_surface);
+      background-color: var(--_input-button-surface);
       color: var(--input-button-primary-text, var(--theme-on-surface));
-      border: var(--button-border-width) solid var(--input-button-primary-border, var(--_surface));
+      border: var(--button-border-width) solid var(--input-button-primary-border, var(--_input-button-surface));
       outline: var(--button-outline-width) solid var(--input-button-primary-ring, transparent);
       box-shadow: 0 0 0 var(--input-button-shadow-width, var(--form-element-shadow-width))
         var(--input-button-primary-shadow, var(--form-element-shadow-colour, var(--colour-theme-2)));
 
-      &:hover {
-        background-color: var(--_surface-hover);
-        border-color: var(--_primary-border-hover);
-        outline-color: var(--input-button-primary-ring-hover, var(--_primary-border-hover));
+      &:hover:not([data-readonly], [data-pending], :disabled) {
+        background-color: var(--_input-button-surface-hover);
+        border-color: var(--_input-button-primary-border-hover);
+        outline-color: var(--input-button-primary-ring-hover, var(--_input-button-primary-border-hover));
       }
 
       &:focus-visible {
@@ -172,29 +182,41 @@ watch(
       }
     }
 
-    &[data-pending] {
-      background-color: color-mix(
-        in oklab,
-        var(--input-button-primary-surface, var(--theme-surface)) 50%,
-        transparent
-      );
+    &[data-variant="primary"][data-pending] {
+      background-color: color-mix(in oklab, var(--_input-button-surface) 50%, transparent);
+    }
+
+    &:is([data-variant="secondary"], [data-variant="tertiary"])[data-pending] {
+      opacity: var(--input-button-pending-opacity, 0.7);
+    }
+
+    /* color-mix() arrived in Safari 16.2: before it, hover keeps the resting surface and pending dims with opacity. */
+    @supports not (color: color-mix(in oklab, red, red)) {
+      &[data-variant="primary"] {
+        --_input-button-surface-hover: var(--input-button-primary-surface-hover, var(--_input-button-surface));
+
+        &[data-pending] {
+          background-color: var(--_input-button-surface);
+          opacity: var(--input-button-pending-opacity, 0.7);
+        }
+      }
     }
 
     &[data-variant="secondary"] {
-      --_secondary-border: var(--input-button-secondary-border, var(--theme-surface));
-      --_secondary-border-hover: var(--input-button-secondary-border-hover, var(--_secondary-border));
+      --_input-button-secondary-border: var(--input-button-secondary-border, var(--theme-surface));
+      --_input-button-secondary-border-hover: var(--input-button-secondary-border-hover, var(--_input-button-secondary-border));
 
       background-color: var(--input-button-secondary-surface, transparent);
       color: var(--input-button-secondary-text, var(--theme-surface));
-      border: var(--button-border-width) solid var(--_secondary-border);
+      border: var(--button-border-width) solid var(--_input-button-secondary-border);
       outline: var(--button-outline-width) solid var(--input-button-secondary-ring, transparent);
       box-shadow: 0 0 0 var(--input-button-shadow-width, var(--form-element-shadow-width))
         var(--input-button-secondary-shadow, var(--form-element-shadow-colour, var(--colour-theme-2)));
 
-      &:hover {
+      &:hover:not([data-readonly], [data-pending], :disabled) {
         background-color: var(--input-button-secondary-surface-hover, var(--theme-surface-subtle));
-        border-color: var(--_secondary-border-hover);
-        outline-color: var(--input-button-secondary-ring-hover, var(--_secondary-border-hover));
+        border-color: var(--_input-button-secondary-border-hover);
+        outline-color: var(--input-button-secondary-ring-hover, var(--_input-button-secondary-border-hover));
       }
 
       &:focus-visible {
@@ -209,7 +231,7 @@ watch(
       border: var(--button-border-width) solid var(--input-button-tertiary-border, transparent);
       outline: var(--button-outline-width) solid var(--input-button-tertiary-ring, transparent);
 
-      &:hover {
+      &:hover:not([data-readonly], [data-pending], :disabled) {
         background-color: var(--input-button-tertiary-surface-hover, var(--theme-surface-subtle));
         border-color: var(--input-button-tertiary-border-hover, transparent);
         outline-color: var(--input-button-tertiary-ring-hover, transparent);
@@ -224,10 +246,10 @@ watch(
     /* Trial (2026-09-27): primary text picks black or white from its own surface. Remove to revert. */
     @supports (color: contrast-color(red)) {
       &[data-variant="primary"] {
-        color: var(--input-button-primary-text, contrast-color(var(--_surface)));
+        color: var(--input-button-primary-text, contrast-color(var(--_input-button-surface)));
 
-        &:hover {
-          color: var(--input-button-primary-text, contrast-color(var(--_surface-hover)));
+        &:hover:not([data-readonly], [data-pending], :disabled) {
+          color: var(--input-button-primary-text, contrast-color(var(--_input-button-surface-hover)));
         }
       }
     }
@@ -258,15 +280,18 @@ watch(
       cursor: pointer;
     }
 
+    &[data-pending] {
+      cursor: progress;
+    }
+
     &:focus-visible {
       outline-width: var(--button-focus-ring-width);
       outline-offset: var(--button-focus-ring-offset);
     }
 
-    &[readonly] {
+    &:is([data-readonly], :disabled) {
       opacity: 0.5;
       cursor: not-allowed;
-      pointer-events: none;
     }
 
     & .input-button-text {

@@ -1,4 +1,3 @@
-// InputButton.test.ts
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import InputButton from "../InputButton.vue";
@@ -94,11 +93,14 @@ describe("InputButton", () => {
       expect(wrapper.find(".input-button-text").text()).toBe("Hello");
     });
 
-    it("handles empty buttonText gracefully", async () => {
-      wrapper = await createWrapper({ buttonText: "" });
-      const buttonText = wrapper.find(".input-button-text");
-      expect(buttonText.exists()).toBe(true);
-      expect(buttonText.text()).toBe("");
+    it("renders no text span for an empty buttonText, so it takes no grid cell", async () => {
+      wrapper = await createWrapper({ buttonText: "" }, { left: "<span>L</span>" });
+      expect(wrapper.find(".input-button-text").exists()).toBe(false);
+    });
+
+    it("keeps the sr-only text span on an icon-only button", async () => {
+      wrapper = await createWrapper({ buttonText: "Close" }, { iconOnly: "<span>X</span>" });
+      expect(wrapper.find(".input-button-text.sr-only").text()).toBe("Close");
     });
   });
 
@@ -158,8 +160,8 @@ describe("InputButton", () => {
     });
 
     it("applies theme as data-theme attribute", async () => {
-      wrapper = await createWrapper({ theme: "secondary" });
-      expect(wrapper.find("button").attributes("data-theme")).toBe("secondary");
+      wrapper = await createWrapper({ theme: "error" });
+      expect(wrapper.find("button").attributes("data-theme")).toBe("error");
     });
 
     it("passes styleClassPassthrough to the button", async () => {
@@ -186,11 +188,12 @@ describe("InputButton", () => {
       expect(wrapper.find("button").attributes("aria-disabled")).toBeUndefined();
     });
 
-    it("sets aria-disabled and readonly attr when readonly", async () => {
+    it("sets aria-disabled and data-readonly (not the invalid readonly attribute) when readonly", async () => {
       wrapper = await createWrapper({ readonly: true });
       const button = wrapper.find("button");
       expect(button.attributes("aria-disabled")).toBe("true");
-      expect(button.attributes("readonly")).toBeDefined();
+      expect(button.attributes("data-readonly")).toBeDefined();
+      expect(button.attributes("readonly")).toBeUndefined();
     });
 
     it("keeps button text visible (not sr-only) by default", async () => {
@@ -287,7 +290,7 @@ describe("InputButton", () => {
   // -------------------------
   // Computed (vm internals)
   // -------------------------
-  describe("Computed properties", () => {
+  describe("Slot detection functions", () => {
     it("hasLeftSlot is true when left slot provided without iconOnly", async () => {
       wrapper = await createWrapper({}, { left: "<span>L</span>" });
       expect((wrapper.vm as unknown as InputButtonInstance).hasLeftSlot()).toBe(true);
@@ -387,29 +390,105 @@ describe("InputButton pill icon selectors", () => {
   const rightIcon = '<span class="icon">R</span>';
 
   it("keeps icon wrappers as direct children for the concentric pill padding", async () => {
-    const wrapper = await mountSuspended(InputButton, {
+    const wrapper = track(await mountSuspended(InputButton, {
       props: { isPill: true, buttonText: "Approve" },
       slots: { left: leftIcon, right: rightIcon },
-    });
+    }));
     expect(wrapper.element.querySelector(':scope > [data-slot="left"]')).not.toBeNull();
     expect(wrapper.element.querySelector(':scope > [data-slot="right"]')).not.toBeNull();
   });
 
   it("still finds the icon wrappers when the pending effect renders first", async () => {
-    const wrapper = await mountSuspended(InputButton, {
+    const wrapper = track(await mountSuspended(InputButton, {
       props: { isPill: true, buttonText: "Approve", isPending: true, hasPendingEffect: true },
       slots: { left: leftIcon, right: rightIcon },
-    });
+    }));
     expect(wrapper.element.querySelector(':scope > [data-slot="left"]')).not.toBeNull();
     expect(wrapper.element.querySelector(':scope > [data-slot="right"]')).not.toBeNull();
   });
 
   it("renders no left or right wrapper for an icon-only pill", async () => {
-    const wrapper = await mountSuspended(InputButton, {
+    const wrapper = track(await mountSuspended(InputButton, {
       props: { isPill: true, buttonText: "Approve" },
       slots: { left: leftIcon, iconOnly: rightIcon },
-    });
+    }));
     expect(wrapper.element.querySelector(':scope > [data-slot="left"]')).toBeNull();
     expect(wrapper.element.querySelector(':scope > [data-slot="icon-only"]')).not.toBeNull();
+  });
+});
+
+describe("InputButton inactive states (review 2026-11-29)", () => {
+  it("swallows clicks while pending, with or without the pending effect", async () => {
+    for (const hasPendingEffect of [true, false]) {
+      const onClick = vi.fn();
+      const wrapper = track(
+        await mountSuspended(InputButton, {
+          props: { buttonText: "Save", isPending: true, hasPendingEffect },
+          attrs: { onClick },
+        })
+      );
+      await wrapper.trigger("click");
+      expect(onClick).not.toHaveBeenCalled();
+    }
+  });
+
+  it("marks a pending button busy and disabled for assistive tech", async () => {
+    const wrapper = track(await mountSuspended(InputButton, { props: { buttonText: "Save", isPending: true } }));
+    expect(wrapper.attributes("aria-busy")).toBe("true");
+    expect(wrapper.attributes("aria-disabled")).toBe("true");
+  });
+
+  it("drops aria-busy and accepts clicks again once pending ends", async () => {
+    const onClick = vi.fn();
+    const wrapper = track(
+      await mountSuspended(InputButton, {
+        props: { buttonText: "Save", isPending: true },
+        attrs: { onClick },
+      })
+    );
+    await wrapper.setProps({ isPending: false });
+    expect(wrapper.attributes("aria-busy")).toBeUndefined();
+    await wrapper.trigger("click");
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not submit its form while pending (implicit submission included)", async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault());
+    const Host = defineComponent({
+      components: { InputButton },
+      setup: () => ({ onSubmit }),
+      template: `<form @submit="onSubmit"><input name="q" /><InputButton type="submit" button-text="Go" is-pending /></form>`,
+    });
+    const wrapper = track(await mountSuspended(Host));
+    await wrapper.find("button").trigger("click");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("marks a readonly link disabled and blocks it", async () => {
+    const onClick = vi.fn();
+    const wrapper = track(
+      await mountSuspended(InputButton, {
+        props: { buttonText: "Next", href: "https://example.com/next", readonly: true },
+        attrs: { onClick },
+      })
+    );
+    expect(wrapper.element.tagName).toBe("A");
+    expect(wrapper.attributes("aria-disabled")).toBe("true");
+    expect(wrapper.attributes("data-readonly")).toBeDefined();
+    await wrapper.trigger("click");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("renders an internal / href as a link with that href", async () => {
+    const wrapper = track(await mountSuspended(InputButton, { props: { buttonText: "Home", href: "/" } }));
+    expect(wrapper.element.tagName).toBe("A");
+    expect(wrapper.attributes("href")).toBe("/");
+    expect(wrapper.attributes("data-link")).toBeDefined();
+  });
+
+  it("warns when an icon-only button has no button-text", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    track(await mountSuspended(InputButton, { props: { buttonText: "" }, slots: { iconOnly: "<span>X</span>" } }));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[InputButton]"));
   });
 });

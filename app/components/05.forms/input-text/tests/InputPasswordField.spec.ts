@@ -93,4 +93,9 @@ describe("InputPasswordField", () => {
     expect(wrapper.text()).toContain("At least 12 characters");
     expect(wrapper.find("input").attributes("aria-describedby")).toMatch(/-description$/);
   });
+
+  it("forwards a left slot, such as a lock icon, into the field", async () => {
+    wrapper = await wrapperFactory({}, { left: "<span class='lock-icon'>L</span>" });
+    expect(wrapper.find(".input-text-slot-left .lock-icon").exists()).toBe(true);
+  });
 });

@@ -9,7 +9,7 @@ exports[`InputButton > Snapshots > icon-only slot 1`] = `
 `;
 
 exports[`InputButton > Snapshots > pending state 1`] = `
-"<button type="button" data-testid="input-button" data-theme="default" data-variant="primary" data-pending="" data-pending-effect="" class="input-button"><svg class="pending-effect-container" data-theme="default" aria-hidden="true" focusable="false">
+"<button type="button" aria-disabled="true" aria-busy="true" data-testid="input-button" data-theme="default" data-variant="primary" data-pending="" data-pending-effect="" class="input-button"><svg class="pending-effect-container" data-theme="default" aria-hidden="true" focusable="false">
     <rect pathLength="100" stroke-linecap="round" class="pending-effect-blur"></rect>
     <rect pathLength="100" stroke-linecap="round" class="pending-effect-line"></rect>
   </svg>
@@ -38,7 +38,7 @@ exports[`InputButton > Snapshots > primary (default) 1`] = `
 `;
 
 exports[`InputButton > Snapshots > readonly 1`] = `
-"<button type="button" readonly="" aria-disabled="true" data-testid="input-button" data-theme="default" data-variant="primary" class="input-button">
+"<button type="button" aria-disabled="true" data-readonly="" data-testid="input-button" data-theme="default" data-variant="primary" class="input-button">
   <!--v-if-->
   <!--v-if--><span class="input-button-text">Click me</span>
   <!--v-if-->

@@ -25,7 +25,7 @@ Most consumers should reach for one of the Variants rather than `InputText` dire
 | Prop (template form) | Type | Default | Notes |
 |---|---|---|---|
 | `:type` | `InputTypesText` (`"text" \| "email" \| "password" \| "number" \| "tel" \| "url" \| "date"`) | `"text"` | Native input type. |
-| `:inputmode` | `InputMode` | `"text"` | Virtual keyboard hint. `"numeric"` also adds `pattern="[0-9]+"` and blocks typing anything but digits (a `beforeinput` handler; deletions and paste without data pass). Sets `data-inputmode` on the wrapper. |
+| `:inputmode` | `InputMode` | `"text"` | Virtual keyboard hint. `"numeric"` also adds `pattern="[0-9]+"` and blocks typing anything but digits (a `beforeinput` handler), and strips non-digits from pasted, dropped or autofilled text afterwards (an `input` handler, 2026-11-30). Sets `data-inputmode` on the wrapper. |
 | `:maxlength` | `number` | `255` | Native `maxlength`. |
 | `:min` / `:max` | `string \| number` | (optional) | Passed straight through, e.g. an ISO date for `type="date"`. Inert on text-like types. |
 | `:id` | `string` | (required) | Applied to the native input. |
@@ -187,7 +187,7 @@ Tokens: `--input-text-outlined-label-*` and `--input-text-surface-focus` (CONSUM
 Extra props: `showPasswordText`/`hidePasswordText` (defaults `"Show password"`/`"Hide password"`,
 the toggle's accessible name; pass translated strings), `autocomplete` (default
 `"current-password"`; use `"new-password"` on sign-up). A passed `type` is accepted and ignored.
-Slots: `descriptionText`, `descriptionHtml`.
+Slots: `descriptionText`, `descriptionHtml`, `left` (forwarded since 2026-11-30, e.g. a lock icon; `right` is the toggle).
 
 ### InputTextAsNumberField
 
@@ -226,7 +226,9 @@ A compact numeric stepper on a text input (no native spinner). Root
 
 - `field-has-error` sets `aria-invalid="true"`; the Fields link the error and description via
   `aria-describedby`.
-- Focus is shown on the wrapper with `:has(input:focus-visible, button:focus-visible)`.
+- Focus is shown on the wrapper with `:has(input:focus-visible, button:focus-visible)`, in every variant: `underlined` had no focus indicator at all until 2026-11-30 (the input is `all: unset`), and now gets a focus-coloured underline and outline.
+- Ids come from `useAriaDescribedById` as `<name>-<useId()>`, with whitespace in `name` replaced by hyphens so `aria-describedby` and `label for` don't split on it.
+- A `type="number"` Field marks itself dirty too (v-model hands back a number; the check used to require a string).
 - The password and stepper buttons get accessible names through `InputButton`'s `buttonText`
   (visually hidden in icon-only mode).
 - Use `autocomplete` on personal-data fields (WCAG 1.3.5).

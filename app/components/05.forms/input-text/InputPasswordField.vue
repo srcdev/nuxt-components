@@ -21,6 +21,9 @@
     <template v-if="slots.descriptionText" #descriptionText>
       <slot name="descriptionText"></slot>
     </template>
+    <template v-if="slots.left" #left>
+      <slot name="left"></slot>
+    </template>
 
     <template #right>
       <InputButton

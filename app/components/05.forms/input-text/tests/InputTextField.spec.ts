@@ -87,6 +87,13 @@ describe("InputTextField", () => {
     expect(wrapper.attributes("data-dirty")).toBe("");
   });
 
+  it("marks a type=number field dirty when v-model hands back a number", async () => {
+    wrapper = await wrapperFactory({ type: "number" });
+    await wrapper.setProps({ modelValue: 42 as unknown as string });
+    await nextTick();
+    expect(wrapper.attributes("data-dirty")).toBe("");
+  });
+
   it("sets data-filled while the field has a value, and clears it when emptied", async () => {
     wrapper = await wrapperFactory();
     expect(wrapper.attributes("data-filled")).toBeUndefined();

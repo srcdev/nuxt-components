@@ -34,6 +34,7 @@
       :pattern="inputPattern"
       :inputmode
       @beforeinput="filterInput"
+      @input="sanitiseNumeric"
       @focusin="isActive = true"
       @focusout="isActive = false"
     />
@@ -98,6 +99,16 @@ const filterInput = (event: Event) => {
   if (props.inputmode === "numeric" && data !== null && !/^[0-9]*$/.test(data)) {
     event.preventDefault();
   }
+};
+
+// Paste, drop and autofill arrive with no typed data, so beforeinput can't vet them: strip non-digits afterwards.
+const sanitiseNumeric = (event: Event) => {
+  if (props.inputmode !== "numeric") return;
+  const input = event.target as HTMLInputElement;
+  const digits = input.value.replace(/[^0-9]/g, "");
+  if (digits === input.value) return;
+  input.value = digits;
+  modelValue.value = digits;
 };
 
 const { elementClasses, resetElementClasses } = useStyleClassPassthrough(props.styleClassPassthrough);
@@ -168,6 +179,16 @@ watch(
     &[data-input-variant="underlined"] {
       border-bottom: var(--form-element-border-bottom-width-underlined) solid var(--_border);
       padding-inline: var(--input-padding-inline);
+      outline: var(--form-element-outline-width-focus) solid transparent;
+
+      /* The input is all: unset, so without this a keyboard user sees no focus at all. */
+      &:has(input:focus-visible, button:focus-visible) {
+        --_surface: var(--input-text-surface-focus, var(--input-text-surface, var(--theme-input-surface)));
+
+        border-bottom-color: var(--_border-focus);
+        outline-color: var(--_border-focus);
+        outline-offset: var(--form-element-outline-offset-focus);
+      }
     }
 
     &[data-has-right-slot]:has(.input-text-slot-right .input-button) {
@@ -200,7 +221,7 @@ watch(
         border-radius: 0;
         width: var(--input-min-height);
 
-        &:hover {
+        &:hover:not([aria-disabled="true"]) {
           background-color: var(--input-text-surface-hover, var(--theme-input-surface-hover));
         }
 

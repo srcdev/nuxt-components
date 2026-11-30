@@ -57,11 +57,11 @@ exports[`PaginationNav > renders correct HTML structure 1`] = `
 
 exports[`PaginationNav > renders correct HTML structure in link mode with edges and a marker 1`] = `
 "<nav class="pagination-nav" aria-label="Pagination" data-marker="underline">
-  <div class="pagination-nav-row"><button type="button" readonly="" aria-disabled="true" data-testid="input-button" data-theme="default" data-variant="inline" data-icon-only="" class="input-button pagination-nav-control" data-control="first">
+  <div class="pagination-nav-row"><button type="button" aria-disabled="true" data-readonly="" data-testid="input-button" data-theme="default" data-variant="inline" data-icon-only="" class="input-button pagination-nav-control" data-control="first">
       <!--v-if-->
       <!--v-if--><span class="input-button-text sr-only">First page</span>
       <!--v-if--><span class="input-button-icon" data-slot="icon-only"><span class="iconify i-lucide:chevrons-left pagination-nav-icon" aria-hidden="true"></span></span>
-    </button><button type="button" readonly="" aria-disabled="true" data-testid="input-button" data-theme="default" data-variant="inline" data-icon-only="" class="input-button pagination-nav-control" data-control="previous">
+    </button><button type="button" aria-disabled="true" data-readonly="" data-testid="input-button" data-theme="default" data-variant="inline" data-icon-only="" class="input-button pagination-nav-control" data-control="previous">
       <!--v-if-->
       <!--v-if--><span class="input-button-text sr-only">Previous page</span>
       <!--v-if--><span class="input-button-icon" data-slot="icon-only"><span class="iconify i-lucide:chevron-left pagination-nav-icon" aria-hidden="true"></span></span>

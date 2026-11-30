@@ -12,8 +12,10 @@
 </template>
 
 <script setup lang="ts">
+import type { FormUiTheme } from "~/types/forms/types.forms";
+
 interface Props {
-  theme?: "default" | "success" | "error" | "warning";
+  theme?: FormUiTheme;
   styleClassPassthrough?: string | string[];
 }
 
@@ -45,9 +47,10 @@ watch(
 
       pointer-events: none;
       position: absolute;
-      inset: calc(var(--_container-offset) / -2);
-      width: calc(100% + var(--_container-offset));
-      height: calc(100% + var(--_container-offset));
+      /* Measured from the button's outer edge: an absolute child is placed against the padding box, inside the border. */
+      inset: calc(var(--_container-offset) / -2 - var(--button-border-width, 0rem));
+      width: calc(100% + var(--_container-offset) + 2 * var(--button-border-width, 0rem));
+      height: calc(100% + var(--_container-offset) + 2 * var(--button-border-width, 0rem));
       opacity: 0;
 
       .pending-effect-blur,
@@ -56,11 +59,14 @@ watch(
         height: calc(100% - var(--_container-offset) + var(--_offset));
         x: calc((var(--_container-offset) / 2) - (var(--_offset) / 2));
         y: calc((var(--_container-offset) / 2) - (var(--_offset) / 2));
-        /* Concentric with the button: its radius plus the gap the ring sits outside it. */
+        /* Concentric with the button: its radius plus the gap the line sits outside it. SVG clamps rx and ry
+           separately, so ry is capped at half the height and rx copies it (rx alone is the fallback without auto). */
         rx: var(--pending-effect-border-radius, calc(var(--button-border-radius) + var(--_offset) / 2));
+        rx: auto;
+        ry: min(var(--pending-effect-border-radius, calc(var(--button-border-radius) + var(--_offset) / 2)), var(--_round-radius));
         fill: transparent;
-        stroke-dasharray: var(--pending-effect-line-length, 2rem)
-          calc(5rem - var(--pending-effect-line-length, 2rem));
+        /* Dash units are hundredths of the perimeter (pathLength="100"): two dashes per lap whatever the size. */
+        stroke-dasharray: var(--pending-effect-line-length, 20) calc(50 - min(var(--pending-effect-line-length, 20), 50));
       }
 
       .pending-effect-line {
@@ -75,10 +81,9 @@ watch(
       }
     }
 
-    &[data-pill]:not([data-variant="inline"]) .pending-effect-container {
+    &[data-pill]:where(:not([data-variant="inline"])) .pending-effect-container {
       .pending-effect-blur,
       .pending-effect-line {
-        /* SVG clamps rx and ry separately, so an oversized radius turns elliptical: set ry exactly and let rx copy it. */
         rx: auto;
         ry: var(--pending-effect-border-radius-pill, var(--_round-radius));
       }
@@ -88,22 +93,21 @@ watch(
       .pending-effect-blur,
       .pending-effect-line {
         rx: auto;
-        ry: var(--pending-effect-border-radius-icon-only, var(--_round-radius));
+        ry: var(
+          --pending-effect-border-radius-icon-only,
+          min(calc(var(--button-border-radius-icon-only) + var(--_offset) / 2), var(--_round-radius))
+        );
       }
     }
 
-    &[data-pending] {
-      pointer-events: none;
-      cursor: wait;
+    /* Shown still under reduced motion, so the pending state stays visible; it only animates otherwise. */
+    &[data-pending] .pending-effect-container {
+      opacity: 1;
 
       @media (prefers-reduced-motion: no-preference) {
-        .pending-effect-container {
-          opacity: 1;
-
-          .pending-effect-blur,
-          .pending-effect-line {
-            animation: pending-effect-dash var(--pending-effect-animation-duration, 3000ms) infinite linear;
-          }
+        .pending-effect-blur,
+        .pending-effect-line {
+          animation: pending-effect-dash var(--pending-effect-animation-duration, 3000ms) infinite linear;
         }
       }
     }
@@ -114,7 +118,7 @@ watch(
       stroke-dashoffset: 0;
     }
     100% {
-      stroke-dashoffset: -10rem;
+      stroke-dashoffset: -100;
     }
   }
 }

@@ -44,8 +44,10 @@ A classic pill/badge component for displaying status labels, tags, or metadata. 
 
 ## Icon only
 
+An icon-only pill needs an accessible name: `@nuxt/icon` output is `aria-hidden`, and `aria-label` on a plain `span` is ignored (ARIA prohibits naming the generic role). Give a static pill `role="img"` with `aria-label`; a `button`/`a` pill takes `aria-label` directly.
+
 ```vue
-<DisplayPill variant="danger" aria-label="Error">
+<DisplayPill variant="danger" role="img" aria-label="Error">
   <template #icon>
     <Icon name="material-symbols:error-outline" />
   </template>
@@ -150,5 +152,6 @@ story-only controls that set CSS tokens, not props. The stories link to `Service
 - `StressTest` story covers long/unbroken/RTL/emoji/HTML-like labels, empty and whitespace labels, a broken icon and an unknown variant at three container widths.
 - `border-radius` defaults to `100vw` — this always collapses to the tightest possible radius on the shorter axis, making it geometry-independent (no magic number needed).
 - `cursor: default` and `user-select: none` are applied unconditionally. `cursor: pointer` is applied automatically via `:is(button, a)` when `tag` is interactive.
-- All variant colour pairs use a light-tint background (`--color-01`) with a dark text colour (`--color-09`/`--color-10`) to ensure WCAG AA contrast. The project colour scale runs `00` (lightest) → `10` (darkest) — the opposite of Tailwind.
+- Colour defaults: `default` and `primary` pair a light `-01` tint with dark `-09` text; `success`, `warning` and `danger` read the global `--status-*` surface/text tokens; `neutral` is inverted (`--slate-08` background, `--slate-03` text). The project colour scale runs `00` (lightest) → `10` (darkest), the opposite of Tailwind.
+- Slot emptiness is checked on rendered content (`slotHasContent()` from `app/utils/slot-content.ts`), so a `v-if`'d icon or an empty interpolation counts as no slot (2026-11-29).
 - 2026-09-27 migration: tokens renamed `--theme-pill-*` → `--display-pill-*`; variants now fall back to the base colour tokens (so `ServiceSummary`/`ServiceDetail`'s pill overrides finally apply); `warning` moved from a non-existent `--yellow-*` ramp (hex fallbacks) to `--orange-01`/`--orange-10`; icon slot wrapped and sized (the icon-size tokens were unused); `.pill-label` → `.display-pill-label`; `button` pills get `type="button"` and a visible focus outline (the base `outline: none` suppressed it); single-use private pass-throughs inlined.

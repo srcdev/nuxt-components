@@ -1,7 +1,8 @@
 import type { Slots } from "vue";
 
 export function useAriaDescribedById(name: string | Ref<string>, fieldHasError: Ref<boolean>, slots: Slots) {
-  const id = `${name}-${useId()}`;
+  // A space in name would split the id inside aria-describedby's space-separated list.
+  const id = `${String(toValue(name)).trim().replace(/\s+/g, "-")}-${useId()}`;
   const errorId = `${id}-error-message`;
   const descriptionId = `${id}-description`;
 

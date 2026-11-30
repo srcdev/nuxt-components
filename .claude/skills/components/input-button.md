@@ -24,9 +24,9 @@ so its tokens restyle those too.
 | `external` | `boolean` | `false` | Force a real navigation for a same-origin `href` that isn't a Vue Router page (e.g. a Nitro server route) |
 | `theme` | `"default" \| "success" \| "error" \| "warning"` | `"default"` | Sets `data-theme`, re-declaring the `--theme-*` palette on the button |
 | `isPill` | `boolean` | `false` | Fully rounded (`data-pill`) |
-| `isPending` | `boolean` | `false` | Sets `data-pending` (dimmed primary surface; with `hasPendingEffect`, animates the border and blocks clicks) |
+| `isPending` | `boolean` | `false` | Sets `data-pending`, `aria-busy` and `aria-disabled`; swallows activation (mouse, touch, Enter, Space, implicit submit) with or without `hasPendingEffect`. Primary dims its surface, secondary/tertiary fade (`--input-button-pending-opacity`), inline is unstyled |
 | `hasPendingEffect` | `boolean` | `false` | Renders the `PendingEffect` overlay, sets `data-pending-effect` |
-| `readonly` | `boolean` | `false` | Dimmed, `aria-disabled="true"`, and not operable: clicks (mouse or keyboard) are swallowed before any consumer `@click` runs |
+| `readonly` | `boolean` | `false` | `data-readonly`, dimmed, `aria-disabled="true"`, and not operable on buttons and links alike: clicks (mouse or keyboard) are swallowed before any consumer `@click` runs |
 | `styleClassPassthrough` | `string \| string[]` | `[]` | Classes on the root. Reactive after mount |
 
 ## Slots
@@ -35,7 +35,7 @@ so its tokens restyle those too.
 |---|---|
 | `#left` | Icon/content before the text (ignored with `#iconOnly`) |
 | `#right` | Icon/content after the text (ignored with `#iconOnly`) |
-| `#iconOnly` | Square icon-only button; `buttonText` becomes the accessible name. At least as tall as a text button (`--input-min-height`); grows only when the icon plus `--button-padding-icon-only` each side no longer fits |
+| `#iconOnly` | Square icon-only button; `buttonText` becomes the accessible name. At least as tall as a text button (which matches a bordered field, 4.6rem by default); grows only when the icon plus `--button-padding-icon-only` each side no longer fits |
 
 Give slotted `<Icon>`s `class="icon"` to pick up `--input-icon-size` (applied as `font-size`).
 
@@ -56,7 +56,9 @@ Give slotted `<Icon>`s `class="icon"` to pick up `--input-icon-size` (applied as
 ## Accessibility
 
 - Icon-only buttons keep `buttonText` as `sr-only` text: never leave it empty.
-- `readonly` is exposed as `aria-disabled="true"` (omitted otherwise) and blocks activation; the button stays focusable
+- `readonly` is exposed as `aria-disabled="true"` (omitted otherwise) and blocks activation; the button stays focusable. Neither readonly nor pending uses `pointer-events: none` (2026-11-30): it let a click fall through to whatever was underneath, and hid the `not-allowed`/`progress` cursors
+- A native `disabled` attribute gets the readonly look but isn't focusable; prefer `readonly`
+- An empty `buttonText` renders no text span (no stray grid gap beside an icon); an `iconOnly` button with no `buttonText` logs a console warning, since the text is its only accessible name
   so its label is still discoverable (unlike native `disabled`).
 - Focus ring: `:focus-visible` with `--button-focus-ring-width` / `-offset`.
 

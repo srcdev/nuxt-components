@@ -1,16 +1,12 @@
 :where(html) {
   /* Padding */
-  --input-padding-block: 0rem; /* 10px */
+  --input-padding-block: 0rem;
   --input-padding-inline: 1.2rem; /* 12px */
-
-  /* With slots */
-  --input-padding-inline-with-icon: 3.2rem;
 
   /* Border settings */
   --form-element-border-width: 0.1rem;
   --form-element-border-bottom-width-underlined: 0.3rem;
   --form-input-border-radius: 0.5rem;
-  --form-input-border-radius-underlined: 0.25rem;
 
   /* Outline settings */
   --form-element-outline-width: 0.1rem;
@@ -29,7 +25,7 @@
   --input-underline-width: 0.2rem;
 
   /* Min height */
-  --input-min-height: 4.4rem; /* ~40px tap target */
+  --input-min-height: 4.4rem; /* 44px tap target, inside the field's border */
   --input-element-line-height: 3.1;
 
   /* Element specific */

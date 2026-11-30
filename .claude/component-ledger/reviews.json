@@ -1,5 +1,9 @@
 {
   "03.organisms/responsive-header": "2026-10-24",
   "03.organisms/site-header": "2026-10-24",
-  "02.molecules/navigation/pagination-nav": "2026-10-27"
+  "02.molecules/navigation/pagination-nav": "2026-10-27",
+  "01.atoms/display-pill": "2026-11-30",
+  "05.forms/input-button": "2026-11-30",
+  "05.forms/input-text": "2026-11-30",
+  "05.forms/pending-effect": "2026-11-30"
 }

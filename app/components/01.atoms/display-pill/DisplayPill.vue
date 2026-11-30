@@ -9,7 +9,7 @@
     :data-reversed="reversed || undefined"
     :data-icon-position="iconPosition()"
   >
-    <span v-if="slots.icon" class="display-pill-icon">
+    <span v-if="hasIcon()" class="display-pill-icon">
       <slot name="icon"></slot>
     </span>
     <span v-if="hasText()" class="display-pill-label">
@@ -42,11 +42,12 @@ const slots = useSlots();
 
 const hasLabel = computed(() => !!props.label?.trim());
 
-// Functions, not computeds: slots aren't reactive, so a cached value goes stale when a slot is toggled.
-const hasText = () => hasLabel.value || !!slots.default;
+// Functions, not computeds: slots aren't reactive. They check rendered content, so an empty slot counts as absent.
+const hasIcon = () => slotHasContent(slots.icon);
+const hasText = () => hasLabel.value || slotHasContent(slots.default);
 
 const iconPosition = () => {
-  if (!slots.icon) return undefined;
+  if (!hasIcon()) return undefined;
   if (!hasText()) return "only";
   return props.reversed ? "end" : "start";
 };
@@ -104,8 +105,9 @@ watch(
       padding-inline: var(--_padding-inline) var(--_padding-inline-icon);
     }
 
+    /* No label, so the content is the icon alone: block padding all round makes a circle. */
     &[data-icon-position="only"] {
-      padding-inline: var(--_padding-inline-icon);
+      padding-inline: var(--display-pill-padding-inline-icon, var(--_padding-block));
     }
 
     border: var(--display-pill-border-width, 0.1rem) var(--display-pill-border-style, solid)
@@ -131,8 +133,8 @@ watch(
       cursor: pointer;
 
       &:focus-visible {
-        outline: 0.2rem solid var(--display-pill-focus-ring, var(--theme-border-focus));
-        outline-offset: 0.2rem;
+        outline: var(--display-pill-focus-ring-width, 0.2rem) solid var(--display-pill-focus-ring, var(--theme-border-focus));
+        outline-offset: var(--display-pill-focus-ring-offset, 0.2rem);
       }
     }
 

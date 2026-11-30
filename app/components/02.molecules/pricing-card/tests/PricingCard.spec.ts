@@ -127,7 +127,7 @@ describe("PricingCard", () => {
       const wrapper = await mountSuspended(PricingCard, { props: { ...baseProps, ctaDisabled: true } });
 
       const button = wrapper.find("button");
-      expect(button.attributes("readonly")).toBeDefined();
+      expect(button.attributes("data-readonly")).toBeDefined();
       expect(button.attributes("aria-disabled")).toBe("true");
     });
 

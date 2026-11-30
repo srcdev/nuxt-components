@@ -25,17 +25,18 @@ at rest. **`:focus-visible` is a separate token set**
 
 Geometry and typography (`--button-*`) are separate, already-global tokens with real defaults —
 see `theming-form-geometry-tokens.md`. Not duplicated here. One geometry token worth calling out:
-`--button-min-height` defaults to `var(--input-min-height)`, so a button lines up height-wise with
-a text input/select/number field placed next to it (e.g. an inline "email + submit" pattern — see
-the `InlineWithTextInput` story). `box-sizing: content-box` means it's a floor, not a fixed height.
+`--button-min-height` is derived so a button's total height matches a bordered text input, select
+or number field placed next to it (`--input-min-height` plus both field borders, 4.6rem by default;
+e.g. an inline "email + submit" pattern, see the `InlineWithTextInput` story).
+`box-sizing: content-box` means it's a floor, not a fixed height.
 
 ### Icon-only size
 
 An icon-only button (`#iconOnly` slot) is a square at least as tall as a text button: its floor is
-`--button-min-height` plus both `--button-padding-block`, so its total height also matches
-`--input-min-height`. The icon is centred in it. The square only grows once the icon plus
+`--button-min-height` plus both `--button-padding-block`, so its total height also matches a
+bordered field. The icon is centred in it. The square only grows once the icon plus
 `--button-padding-icon-only` (default `0.4rem`) on each side no longer fits, so with the defaults
-that's an `--input-icon-size` above `3.4rem`. Set `--button-padding-icon-only` to change that
+that's an `--input-icon-size` above `3.6rem`. Set `--button-padding-icon-only` to change that
 breathing room; it is a margin on `.input-button-icon`.
 
 The floor (`min-width`/`min-height`) is applied through `:where([data-icon-only])`, so any rule
@@ -58,7 +59,7 @@ Label-only and icon-only buttons are unchanged.
 
 | Token | Default | Controls |
 |---|---|---|
-| `--input-button-icon-edge` | `--button-padding-block` plus half of the line box above `--input-icon-size` (≈ `1.22rem`) | `padding-inline` on an icon side (not on `inline` buttons, whose wrappers size them) |
+| `--input-button-icon-edge` | `--button-padding-block` plus half the content height above `--input-icon-size` (≈ `1.3rem`) | `padding-inline` on an icon side (not on `inline` buttons, whose wrappers size them) |
 | `--input-button-icon-gap` | `max(--button-padding-block, --button-padding-inline − (line box − 0.7 × --button-font-size) / 2)` (≈ `1.24rem`) | Gap between icon and label (every variant) |
 
 Both are computed from the global geometry and typography tokens, so changing those keeps the
@@ -142,8 +143,11 @@ tokens, see `../pending-effect/CONSUMER-STYLING.md`.
 
 Button text has no line-clamp token on purpose: a cut-off action label can't be trusted.
 
-Private tokens (not public API): `--_surface` and `--_surface-hover` (primary's resolved
-surfaces, which its border, hover and contrast colours derive from) `--_primary-border-hover`, `--_secondary-border` and `--_secondary-border-hover`; `--_input-button-line-box` (the label's line height, from `--button-font-size` and `--button-line-height`) and `--_input-button-icon-edge` (the resolved icon-side padding), which the icon geometry derives from; and `--_input-button-icon-only-size` (the icon-only square's floor).
+Private tokens (not public API), all prefixed so they can't collide with a wrapper's own tokens
+on the same element: `--_input-button-surface` and `--_input-button-surface-hover` (primary's
+resolved surfaces, which its border, hover and contrast colours derive from),
+`--_input-button-primary-border-hover`, `--_input-button-secondary-border` and
+`--_input-button-secondary-border-hover`; `--_input-button-line-box` (the label's line height, from `--button-font-size` and `--button-line-height`) and `--_input-button-icon-edge` (the resolved icon-side padding), which the icon geometry derives from; and `--_input-button-icon-only-size` (the icon-only square's floor).
 
 `InputCopy` and `PricingCard` fall back through `--input-button-primary-*` for their own copy/CTA
 buttons (see their own `CONSUMER-STYLING.md`) rather than duplicating this chain.
@@ -173,12 +177,31 @@ buttons (see their own `CONSUMER-STYLING.md`) rather than duplicating this chain
 | `[data-theme]` | The `theme` prop (re-declares the `--theme-*` palette on the button) |
 | `[data-icon-only]` | The `#iconOnly` slot is used (square, text becomes `sr-only`) |
 | `[data-pill]` | `is-pill` |
-| `[data-pending]`, `[data-pending-effect]` | `is-pending` / `has-pending-effect` |
+| `[data-pending]` + `aria-busy="true"` + `aria-disabled="true"` | `is-pending`: not operable (mouse, touch, Enter, Space, implicit form submission), `cursor: progress`. Primary dims its surface; secondary and tertiary fade to `--input-button-pending-opacity` (default `0.7`); inline stays unstyled for its wrapper |
+| `[data-pending-effect]` | `has-pending-effect` |
 | `[data-link]` | `href` is set (renders `NuxtLink` or `<a>`) |
-| `[readonly]` + `aria-disabled="true"` | `readonly` (dimmed, not operable by mouse or keyboard) |
+| `[data-readonly]` + `aria-disabled="true"` | `readonly`, on buttons and links (dimmed, not operable by mouse or keyboard, still focusable) |
+| `:disabled` | A native `disabled` attribute: dimmed like readonly, but not focusable. Prefer `readonly` so the label stays discoverable |
 
-Inner elements: `.input-button-text`, and `.input-button-icon` with `data-slot="left"`,
+Hover styling never applies to a readonly, pending or disabled button.
+
+| Token | Default | Controls |
+|---|---|---|
+| `--input-button-pending-opacity` | `0.7` | Opacity of a pending secondary or tertiary button (and of primary where `color-mix()` is unsupported) |
+
+Inner elements: `.input-button-text` (absent when `button-text` is empty, so it takes no grid cell;
+always present, `sr-only`, on icon-only buttons), and `.input-button-icon` with `data-slot="left"`,
 `"right"` or `"icon-only"`.
+
+> **Changed 2026-11-30 (review)**: `readonly` is the `[data-readonly]` attribute (the `readonly`
+> attribute isn't valid on `<button>`); update `.input-button[readonly]` selectors. A readonly
+> link now dims and sets `aria-disabled` (it used to swallow clicks with no visible state). Pending
+> blocks activation in script, with or without `has-pending-effect`, and sets `aria-busy`; neither
+> state uses `pointer-events: none` any more, so clicks no longer fall through to what's beneath.
+> Pending on `inline` buttons no longer paints a background. Buttons are `0.16rem` taller, matching
+> bordered fields (4.6rem in total), so the icon-side inset is `1.3rem`. On Safari before 16.2
+> (no `color-mix()`), primary hover keeps the resting surface instead of going transparent.
+> An icon-only button with no `button-text` logs a console warning.
 
 > **Changed 2026-10-17**: these were bare classes, which collided with consumer CSS. Update
 > selectors: `.input-button.primary` → `.input-button[data-variant="primary"]`, `.pill` →

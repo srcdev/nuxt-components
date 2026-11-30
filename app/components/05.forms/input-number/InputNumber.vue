@@ -171,7 +171,7 @@ const inputmode = computed(() => {
         border-radius: 0;
         width: var(--input-min-height);
 
-        &:hover {
+        &:hover:not([aria-disabled="true"]) {
           background-color: var(--input-number-surface-hover, var(--theme-input-surface-hover));
         }
 

@@ -12,15 +12,14 @@
   --button-focus-ring-width: 0.2rem;
   --button-focus-ring-offset: 0.2rem;
 
-  /* Sized so the button's TOTAL rendered height matches --input-min-height, not its content
-     box alone — .input-button keeps box-sizing: content-box (changing that risks shifting
-     icon-only's aspect-ratio: 1 sizing), so its own padding-block and border have to be
-     subtracted back out here, unlike --input-min-height itself which happens to need no such
-     adjustment (InputText has zero padding-block and no full border in its resting state).
-     This is a floor, not a fixed height — longer button-text or an icon bigger than the square
-     (icon + 2 × --button-padding-icon-only) can still grow past it. Icon-only buttons (padding 0)
-     add --button-padding-block back so their square matches the same total height. Textareas are the deliberate exception to this alignment entirely. */
+  /* Sized so a button's TOTAL height matches a bordered field beside it (InputText, InputSelect,
+     InputNumber): those give --input-min-height to the control inside a --form-element-border-width
+     border, so they total --input-min-height plus both borders (4.6rem by default). .input-button keeps
+     box-sizing: content-box, so its own padding-block and border come back out here. This is a floor:
+     a longer label or an icon bigger than the square can still grow past it. Icon-only buttons
+     (padding 0) add --button-padding-block back so their square matches the same total. */
   --button-min-height: calc(
-    var(--input-min-height) - (2 * var(--button-padding-block)) - (2 * var(--button-border-width))
+    var(--input-min-height) + (2 * var(--form-element-border-width)) - (2 * var(--button-padding-block)) -
+      (2 * var(--button-border-width))
   );
 }

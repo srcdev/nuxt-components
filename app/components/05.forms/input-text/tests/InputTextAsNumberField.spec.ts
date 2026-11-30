@@ -95,10 +95,10 @@ describe("InputTextAsNumberField", () => {
 
   it("makes the step buttons read-only at and beyond the limits", async () => {
     wrapper = await wrapperFactory({ modelValue: 12 });
-    expect(stepButtons().stepUp.attributes("readonly")).toBeDefined();
+    expect(stepButtons().stepUp.attributes("data-readonly")).toBeDefined();
 
     await wrapper.setProps({ modelValue: 0 });
-    expect(stepButtons().stepDown.attributes("readonly")).toBeDefined();
+    expect(stepButtons().stepDown.attributes("data-readonly")).toBeDefined();
   });
 
   it("parses typed text into a number and empties to undefined", async () => {

@@ -71,13 +71,17 @@ Private tokens (not public API): `--_pagination-nav-gap`, `--_pagination-nav-ite
 | `.pagination-nav[data-marker="none" \| "background" \| "underline"]` | The `marker` prop |
 | `.pagination-nav[data-compact]` | Compact layout is showing (forced, or `auto` and the full row doesn't fit) |
 | `.pagination-nav-page[aria-current="page"]` | The current page |
-| `.pagination-nav-control[readonly]` | A disabled arrow at either end (`aria-disabled="true"`, still focusable) |
+| `.pagination-nav-control[data-readonly]` | A disabled arrow at either end (`aria-disabled="true"`, still focusable) |
 | `[data-control="first" \| "previous" \| "page" \| "next" \| "last"]` | Each control |
 
 Inner classes: `.pagination-nav-row`, `.pagination-nav-pages`, `.pagination-nav-list`, `.pagination-nav-item`,
 `.pagination-nav-page`, `.pagination-nav-control`, `.pagination-nav-icon`, `.pagination-nav-ellipsis`,
 `.pagination-nav-summary`, `.pagination-nav-marker-layer`, `.pagination-nav-marker`. Items are
 `InputButton variant="inline"`, so each also carries `.input-button`.
+
+> **Changed 2026-11-30**: a disabled arrow is `[data-readonly]`, not `[readonly]` (InputButton
+> dropped the `readonly` attribute, which isn't valid on `<button>`). Update
+> `.pagination-nav-control[readonly]` selectors. A disabled arrow no longer takes the hover colour.
 
 ---
 

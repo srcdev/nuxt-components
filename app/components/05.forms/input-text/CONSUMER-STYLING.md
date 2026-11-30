@@ -66,6 +66,13 @@ holding an `InputButton` is unchanged: the button is its own square cell.
 |---|---|---|
 | `--input-text-icon-cell-size` | `var(--input-min-height)` | Minimum width of an icon slot's cell. Anything other than the field's height takes the icon off centre between side and top |
 
+> **Changed 2026-11-30 (review)**: `underlined` fields show focus (a focus-coloured underline and
+> outline); they had none. The global autofill rule (`00.element-defaults.css`) was one selector list
+> containing a Chrome-internal pseudo-class, so every browser dropped it and autofilled fields kept
+> the browser's yellow or blue; it now applies, painting `--input-text-surface` (falling back to
+> `--theme-input-surface`). A `type="number"` Field now sets `data-dirty`. `InputPasswordField`
+> forwards a `left` slot.
+>
 > **Changed 2026-11-29**: an icon slot was as wide as its content, with `--input-padding-inline`
 > before it and after it (the input's own padding). At default tokens that put the icon `0.1rem`
 > nearer the side than the top and bottom, and an icon bigger or smaller than `1.8rem`, or a taller

@@ -5,8 +5,9 @@ import InputButton from "../../input-button/InputButton.vue";
 interface PendingEffectStoryArgs {
   isPending: boolean;
   theme: "default" | "success" | "error" | "warning";
-  variant: "primary" | "secondary" | "tertiary";
+  variant: "primary" | "secondary" | "tertiary" | "inline";
   isPill: boolean;
+  iconOnly: boolean;
   buttonText: string;
   lineColor: string;
   blurColor: string;
@@ -28,10 +29,11 @@ export default {
     },
     variant: {
       control: { type: "select" },
-      options: ["primary", "secondary", "tertiary"],
+      options: ["primary", "secondary", "tertiary", "inline"],
       table: { category: "Host button" },
     },
     isPill: { control: "boolean", description: "InputButton is-pill (the line follows the rounded ends)", table: { category: "Host button" } },
+    iconOnly: { control: "boolean", description: "InputButton iconOnly slot (the line is fully round on the square button)", table: { category: "Host button" } },
     buttonText: { control: "text", table: { category: "Host button" } },
     lineColor: {
       control: "color",
@@ -51,8 +53,8 @@ export default {
     },
     lineLength: {
       control: { type: "select" },
-      options: ["1rem", "2rem", "3rem", "3.5rem", "4.5rem"],
-      description: "--pending-effect-line-length (default 2rem; the dash pattern repeats every 5rem)",
+      options: ["10", "15", "20", "30", "35", "40"],
+      description: "--pending-effect-line-length (default 20: hundredths of the perimeter, two dashes per lap, max 50)",
       table: { category: "Tokens" },
     },
     blurSize: {
@@ -79,11 +81,12 @@ export default {
     theme: "default",
     variant: "primary",
     isPill: false,
+    iconOnly: false,
     buttonText: "Submitting",
     lineColor: "",
     blurColor: "",
     lineThickness: "0.1rem",
-    lineLength: "2rem",
+    lineLength: "20",
     blurSize: "0rem",
     offset: "1rem",
     animationDuration: "3000ms",
@@ -108,7 +111,7 @@ const Template: StoryFn<PendingEffectStoryArgs> = (args) => ({
     <div style="margin: 3.6rem;">
       <p style="font-size: 1.4rem; margin-block-end: 2.4rem;">
         PendingEffect is rendered by InputButton when <code>has-pending-effect</code> is set, and animates while
-        <code>is-pending</code> is true. It is hidden under <code>prefers-reduced-motion: reduce</code>.
+        <code>is-pending</code> is true. Under <code>prefers-reduced-motion: reduce</code> the line shows but doesn't move.
       </p>
       <div :style="tokenStyle">
         <InputButton
@@ -118,7 +121,9 @@ const Template: StoryFn<PendingEffectStoryArgs> = (args) => ({
           :theme="args.theme"
           :is-pending="args.isPending"
           :has-pending-effect="true"
-        />
+        >
+          <template v-if="args.iconOnly" #iconOnly><Icon name="mdi:content-save-outline" class="icon" /></template>
+        </InputButton>
       </div>
     </div>
   `,
@@ -132,10 +137,22 @@ Pill.parameters = {
   docs: { description: { story: "On a pill the line is fully round, so it stays concentric with the rounded ends; on other buttons its radius is the button's plus the gap it sits outside it." } },
 };
 
+export const IconOnly = Template.bind({});
+IconOnly.args = { iconOnly: true, buttonText: "Save" };
+IconOnly.parameters = {
+  docs: { description: { story: "An icon-only button: the line's radius is the button's icon-only radius plus the gap, capped at half its height, so the default is a circle." } },
+};
+
+export const Inline = Template.bind({});
+Inline.args = { variant: "inline" };
+Inline.parameters = {
+  docs: { description: { story: "The unstyled inline variant (wrappers style it): pending adds no fill, only the line, and a pill flag doesn't round it." } },
+};
+
 export const Exaggerated = Template.bind({});
 Exaggerated.args = {
   lineThickness: "0.4rem",
-  lineLength: "3.5rem",
+  lineLength: "35",
   blurSize: "0.4rem",
   offset: "2rem",
   animationDuration: "1200ms",

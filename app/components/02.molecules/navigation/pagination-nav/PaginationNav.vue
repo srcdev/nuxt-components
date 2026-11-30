@@ -336,7 +336,7 @@ watch(
       text-decoration: none;
       transition-property: background-color, border-color, color, opacity;
 
-      &:not([aria-current]):hover {
+      &:not([aria-current], [aria-disabled="true"]):hover {
         background-color: var(--pagination-nav-item-background-hover, var(--theme-surface-subtle));
         border-color: var(--pagination-nav-item-border-colour-hover, var(--pagination-nav-item-border-colour, transparent));
         color: var(--pagination-nav-item-colour-hover, var(--_pagination-nav-item-colour));
@@ -347,7 +347,7 @@ watch(
         outline-offset: var(--button-focus-ring-offset);
       }
 
-      &[readonly] {
+      &[data-readonly] {
         opacity: var(--pagination-nav-disabled-opacity, 0.4);
       }
 

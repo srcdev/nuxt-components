@@ -31,6 +31,17 @@ describe("useAriaDescribedById", () => {
       const { id, descriptionId } = useAriaDescribedById("email", ref(false), noSlots);
       expect(descriptionId).toBe(`${id}-description`);
     });
+
+    it("replaces whitespace in the name, so the id survives aria-describedby's space-separated list", () => {
+      const { id, errorId } = useAriaDescribedById(" first  name ", ref(true), noSlots);
+      expect(id).toMatch(/^first-name-/);
+      expect(errorId).not.toMatch(/\s/);
+    });
+
+    it("reads a Ref name's value rather than stringifying the ref", () => {
+      const { id } = useAriaDescribedById(ref("email"), ref(false), noSlots);
+      expect(id).toMatch(/^email-/);
+    });
   });
 
   // ─── ariaDescribedby — no slots, no error ─────────────────────────────────

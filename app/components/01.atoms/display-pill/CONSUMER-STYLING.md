@@ -21,7 +21,9 @@ the base token restyles every variant, and a variant token still wins for that o
 | `--display-pill-warning-background` / `-text-colour` | `var(--status-warning-surface)` / `var(--status-warning-text)` | `warning` variant |
 | `--display-pill-danger-background` / `-text-colour` | `var(--status-danger-surface)` / `var(--status-danger-text)` | `danger` variant |
 | `--display-pill-neutral-background` / `-text-colour` | `var(--slate-08)` / `var(--slate-03)` | `neutral` variant (dark) |
-| `--display-pill-focus-ring` | `var(--theme-border-focus)` | `:focus-visible` outline on `button`/`a` pills |
+| `--display-pill-focus-ring` | `var(--theme-border-focus)` | `:focus-visible` outline colour on `button`/`a` pills |
+| `--display-pill-focus-ring-width` | `0.2rem` | `:focus-visible` outline width |
+| `--display-pill-focus-ring-offset` | `0.2rem` | `:focus-visible` outline offset. Safari before 16.4 draws outlines rectangular, ignoring the radius; the ring is still visible there |
 
 > **Changed 2026-09-27**: variants used to read only their own tokens, so a base `bg`/`color`
 > override never reached a non-default variant. That's why `ServiceSummary`'s and `ServiceDetail`'s
@@ -97,6 +99,12 @@ icon and label reads the same as the space after the label. Browsers without the
 (Safari before 17.2) approximate cap height as `0.7em`. Setting either token pins it and drops the
 derivation; set the block padding instead to keep the icon concentric.
 
+> **Changed 2026-11-29 (review)**: an `icon` or default slot that renders nothing (a `v-if`'d icon,
+> an empty interpolation) now counts as absent, so the pill no longer keeps an empty wrapper, icon
+> padding or a blank coloured blob. An icon-only pill now pads with the block padding alone, so it
+> stays a circle when `--display-pill-icon-size` is smaller than the font. The focus outline's
+> width and offset are tokens (`--display-pill-focus-ring-width`, `-offset`).
+>
 > **Changed 2026-11-29**: `--display-pill-padding-inline-icon-ratio` (`0.4`) and
 > `--display-pill-gap-ratio` (`0.35`) are removed. The icon side was wider than the block padding,
 > so icons sat about 0.14rem off centre in the rounded end and icon-only pills were slightly oval;
@@ -149,6 +157,9 @@ component need `:deep()`. Patterns and examples: `.claude/skills/component-local
 **Caveat:** components that render pills set some of these tokens themselves, so an ancestor value
 won't reach those pills. `ServiceSummary` and `ServiceDetail` set `--display-pill-background`,
 `-text-colour` and `-border-colour` on their pill rows; use their own `--service-*-pill-*` tokens.
+Their pills are the `neutral` variant, and a variant token beats the base token, so a
+`--display-pill-neutral-*` value set on an ancestor (or `:root`) does reach them and overrides the
+parent's restyle. Scope neutral overrides to the elements you mean.
 
 ## Recipe: two-tone ringed pills
 

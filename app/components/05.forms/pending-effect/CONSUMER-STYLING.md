@@ -9,8 +9,9 @@ directly: `InputButton` renders it when `has-pending-effect` is set, and it anim
 ```
 
 The CSS keys off the host button's state attributes: `.input-button[data-pending-effect]` (added by
-`has-pending-effect`), `[data-pending]`, and `[data-icon-only]`. The SVG itself is
-`.pending-effect-container`.
+`has-pending-effect`), `[data-pending]`, `[data-icon-only]`, `[data-pill]` and
+`[data-variant="inline"]` (an inline button isn't rounded, so its line isn't either). The SVG
+itself is `.pending-effect-container`.
 
 > **Changed 2026-10-17**: these were the classes `.pending-effect`, `.is-pending` and `.icon-only`
 > until `InputButton` moved its state to `data-*` attributes.
@@ -28,23 +29,32 @@ use, so an override anywhere up the tree applies.
 |---|---|---|
 | `--pending-effect-line-color` | `var(--theme-surface)` | Colour of the moving line |
 | `--pending-effect-line-thickness` | `0.1rem` | Line stroke width |
-| `--pending-effect-line-length` | `2rem` | Length of each dash (the dash pattern repeats every `5rem`) |
+| `--pending-effect-line-length` | `20` | Length of each dash, unitless, in hundredths of the perimeter: the pattern repeats every `50`, so there are always two dashes per lap whatever the button's size. Values above `50` give a solid line |
 | `--pending-effect-blur-color` | `var(--theme-surface)` | Colour of the soft glow behind the line |
 | `--pending-effect-blur-size` | `0rem` | Glow width and blur radius. `0rem` turns the glow off; try `0.3rem` |
-| `--pending-effect-offset` | `1rem` | How far the line sits outside the button edge (total, split across both sides) |
+| `--pending-effect-offset` | `1rem` | How far the line sits outside the button's outer edge (total, split across both sides) |
 | `--pending-effect-border-radius` | `--button-border-radius` plus half of `--pending-effect-offset` (`0.7rem`) | Corner radius of the line, concentric with the button's corners |
 | `--pending-effect-border-radius-pill` | half the line's height | Corner radius on a pill button (`is-pill`, fully round) |
-| `--pending-effect-border-radius-icon-only` | half the line's height | Corner radius on an icon-only button (fully round) |
+| `--pending-effect-border-radius-icon-only` | `--button-border-radius-icon-only` plus half the offset, capped at half the line's height (a circle by default) | Corner radius on an icon-only button |
+| `--pending-effect-animation-duration` | `3000ms` | Time for one loop of the animation |
 
 The line is an SVG `<rect>`, whose corner radii clamp on each axis separately (CSS `border-radius`
 scales them together). A radius bigger than half the line's height, such as `100vw`, clamps to half
-the width across and half the height down, so the ends turn elliptical. Keep pill and icon-only
-overrides at or below half the height.
-| `--pending-effect-animation-duration` | `3000ms` | Time for one loop of the animation |
+the width across and half the height down, so the ends turn elliptical. The defaults cap the radius
+at half the height; keep your overrides at or below it.
 
 The colour defaults use `--theme-surface` resolved on the SVG, which carries the button's
 `data-theme`, so `theme="error"` etc. recolours the line automatically.
 
+> **Changed 2026-11-30 (review)**: `--pending-effect-line-length` is unitless (`20`, was `2rem`). The
+> rect has `pathLength="100"`, so the old rem values were already read as hundredths of the
+> perimeter, and only lined up while `1rem` was exactly 10px. Replace `2rem` with `20`, `3.5rem` with
+> `35`, and so on. The line is measured from the button's outer edge (it sat inside the border by
+> `--button-border-width`). Under reduced motion it now shows, still, instead of hiding. The host no
+> longer gets `pointer-events: none` while pending: `InputButton` blocks activation itself, so clicks
+> no longer fall through to whatever is underneath. The icon-only radius follows
+> `--button-border-radius-icon-only`, and on an icon-only pill the icon-only token now wins.
+>
 > **Changed 2026-11-29**: pill buttons drew the line with the fixed `0.8rem` corner radius, so it
 > sat square-cornered around the rounded button; it now follows the pill. The icon-only default
 > changed from `100vw` to half the line's height, which draws the same circle on a square button. The default radius on
@@ -65,9 +75,10 @@ positioning maths), `--_offset` (the resolved `--pending-effect-offset`) and `--
 
 ## Reduced motion
 
-Under `prefers-reduced-motion: reduce` the effect stays hidden. The host button still gets
-`pointer-events: none` while `[data-pending]` is set, from this component's CSS, so it can't be
-clicked twice.
+Under `prefers-reduced-motion: reduce` the line shows but doesn't move, so the pending state is
+still visible. Blocking a second click is `InputButton`'s job: while `is-pending` it swallows
+activation (mouse, touch, Enter, Space, implicit form submission) and sets `aria-busy` and
+`aria-disabled`, with or without `has-pending-effect`.
 
 ---
 

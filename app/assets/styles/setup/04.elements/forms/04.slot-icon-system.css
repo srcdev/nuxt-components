@@ -1,8 +1,4 @@
 :where(html) {
-  /* Slot container */
-  --input-slot-width: 3rem;
-  --input-slot-gap: 0.8rem;
-
   /* Icon sizing */
   --input-icon-size: 1.8rem; /* 18px */
   --input-icon-slot-gap: 0rem;

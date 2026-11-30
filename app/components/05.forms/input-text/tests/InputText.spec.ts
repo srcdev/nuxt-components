@@ -146,6 +146,21 @@ describe("InputText", () => {
     expect(wrapper.find("input").attributes("pattern")).toBe("[0-9]+");
   });
 
+  it("strips non-digits that arrive without typed data (paste, drop, autofill) for inputmode numeric", async () => {
+    wrapper = await wrapperFactory({ inputmode: "numeric", "onUpdate:modelValue": (v: string) => wrapper.setProps({ modelValue: v }) });
+    const input = wrapper.find("input");
+    await input.setValue("12ab3");
+    expect((input.element as HTMLInputElement).value).toBe("123");
+    expect(wrapper.props("modelValue")).toBe("123");
+  });
+
+  it("leaves pasted text alone for other inputmodes", async () => {
+    wrapper = await wrapperFactory({ inputmode: "text", "onUpdate:modelValue": (v: string) => wrapper.setProps({ modelValue: v }) });
+    const input = wrapper.find("input");
+    await input.setValue("12ab3");
+    expect(wrapper.props("modelValue")).toBe("12ab3");
+  });
+
   it("does not filter typing for other inputmodes", async () => {
     wrapper = await wrapperFactory({ inputmode: "text" });
     const letter = beforeInput("a");

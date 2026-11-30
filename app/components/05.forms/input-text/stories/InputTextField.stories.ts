@@ -217,7 +217,45 @@ export const OutlinedForm: Story = {
   },
 };
 
-export const Underlined: Story = { args: { inputVariant: "underlined" }, render };
+export const OutlinedWithIcons: Story = {
+  args: { inputVariant: "outlined" },
+  render: (args: StoryArgs) => ({
+    components: { InputTextField },
+    setup() {
+      const componentArgs = computed(() => {
+        const { modelValue: _modelValue, descriptionText: _text, descriptionHtml: _html, min, max, autocomplete, ...rest } = args;
+        return { ...rest, min: min || undefined, max: max || undefined, autocomplete: autocomplete || undefined };
+      });
+      return { args, componentArgs };
+    },
+    template: `
+      <InputTextField v-model="args.modelValue" v-bind="componentArgs">
+        <template #left><Icon name="mdi:email-outline" class="icon" /></template>
+        <template #right><Icon name="mdi:magnify" class="icon" /></template>
+      </InputTextField>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`outlined` with icons in both slots. A `left` slot floats the label onto the top border from the start, and each icon sits in a square cell the field's height, inset equally from the side, top and bottom.",
+      },
+    },
+  },
+};
+
+export const Underlined: Story = {
+  args: { inputVariant: "underlined" },
+  render,
+  parameters: {
+    docs: {
+      description: {
+        story: "The `underlined` variant. Tab into it: focus shows as a focus-coloured underline and outline.",
+      },
+    },
+  },
+};
 
 export const DateWithMinMax: Story = {
   args: {

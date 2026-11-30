@@ -1,17 +1,29 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { nextTick } from "vue";
 import { mountSuspended } from "@nuxt/test-utils/runtime";
 import PendingEffect from "../PendingEffect.vue";
 import InputButton from "../../input-button/InputButton.vue";
 
+const mounted: { unmount: () => void }[] = [];
+const mountTracked: typeof mountSuspended = async (...args) => {
+  const wrapper = await mountSuspended(...args);
+  mounted.push(wrapper);
+  return wrapper;
+};
+
+afterEach(() => {
+  mounted.splice(0).forEach((wrapper) => wrapper.unmount());
+  vi.restoreAllMocks();
+});
+
 describe("PendingEffect", () => {
   it("mounts without error", async () => {
-    const wrapper = await mountSuspended(PendingEffect);
+    const wrapper = await mountTracked(PendingEffect);
     expect(wrapper.vm).toBeTruthy();
   });
 
   it("renders a prefixed svg container with blur and line rects", async () => {
-    const wrapper = await mountSuspended(PendingEffect);
+    const wrapper = await mountTracked(PendingEffect);
     const svg = wrapper.find("svg.pending-effect-container");
     expect(svg.exists()).toBe(true);
     expect(svg.find("rect.pending-effect-blur").exists()).toBe(true);
@@ -19,14 +31,14 @@ describe("PendingEffect", () => {
   });
 
   it("is hidden from assistive technology and not focusable", async () => {
-    const wrapper = await mountSuspended(PendingEffect);
+    const wrapper = await mountTracked(PendingEffect);
     const svg = wrapper.find("svg");
     expect(svg.attributes("aria-hidden")).toBe("true");
     expect(svg.attributes("focusable")).toBe("false");
   });
 
   it("defaults data-theme to default and reflects the theme prop", async () => {
-    const wrapper = await mountSuspended(PendingEffect);
+    const wrapper = await mountTracked(PendingEffect);
     expect(wrapper.find("svg").attributes("data-theme")).toBe("default");
 
     await wrapper.setProps({ theme: "error" });
@@ -34,7 +46,7 @@ describe("PendingEffect", () => {
   });
 
   it("applies styleClassPassthrough and updates on change", async () => {
-    const wrapper = await mountSuspended(PendingEffect, { props: { styleClassPassthrough: ["one"] } });
+    const wrapper = await mountTracked(PendingEffect, { props: { styleClassPassthrough: ["one"] } });
     expect(wrapper.find("svg").classes()).toContain("one");
 
     await wrapper.setProps({ styleClassPassthrough: "two three" });
@@ -47,10 +59,10 @@ describe("PendingEffect", () => {
 
   describe("inside InputButton", () => {
     it("is rendered only when hasPendingEffect is true", async () => {
-      const without = await mountSuspended(InputButton, { props: { buttonText: "Save" } });
+      const without = await mountTracked(InputButton, { props: { buttonText: "Save" } });
       expect(without.find(".pending-effect-container").exists()).toBe(false);
 
-      const withEffect = await mountSuspended(InputButton, {
+      const withEffect = await mountTracked(InputButton, {
         props: { buttonText: "Save", hasPendingEffect: true },
       });
       expect(withEffect.find(".pending-effect-container").exists()).toBe(true);
@@ -58,10 +70,18 @@ describe("PendingEffect", () => {
     });
 
     it("passes the button theme through", async () => {
-      const wrapper = await mountSuspended(InputButton, {
+      const wrapper = await mountTracked(InputButton, {
         props: { buttonText: "Save", hasPendingEffect: true, theme: "success" },
       });
       expect(wrapper.find(".pending-effect-container").attributes("data-theme")).toBe("success");
     });
+  });
+
+  it("follows the host button's theme when it changes after mount", async () => {
+    const wrapper = await mountTracked(InputButton, {
+      props: { buttonText: "Save", hasPendingEffect: true, isPending: true, theme: "default" },
+    });
+    await wrapper.setProps({ theme: "error" });
+    expect(wrapper.find(".pending-effect-container").attributes("data-theme")).toBe("error");
   });
 });
