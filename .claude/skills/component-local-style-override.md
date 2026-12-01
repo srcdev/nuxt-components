@@ -30,6 +30,11 @@ applying this guide to that component.
 > no build error (confirmed against a real `npm run build` + preview, not just `nuxt dev`). Keep
 > override `<style>` blocks unlayered — unlayered CSS always beats every named layer regardless of
 > document order, which is what makes both patterns below work reliably.
+>
+> The library's own component styles hit the same mechanism: until the layer-order release they
+> were inlined ahead of the master statement, which made `components` the lowest layer. The layer
+> now emits the statement as the first `<head>` tag (`app.head.style` in its `nuxt.config.ts`), so
+> the order holds whatever is inlined next. See rule `css-layer-order-head.md`.
 
 ---
 

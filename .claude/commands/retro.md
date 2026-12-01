@@ -1,5 +1,6 @@
 ---
-description: End-of-session retro — bring every consumer-facing doc in line with the code changed since the last release, then record learnings in skills, rules and memory
+description: End-of-session retro — bring every consumer-facing doc in line with the code changed since the last release (or a given version), then record learnings, including fixes that came from testing in a consumer app
+argument-hint: "[vX.Y.Z | N releases]  (default: since the newest release)"
 ---
 
 Run at the end of a long session (or any time) to answer "are the docs up to date?" without being
@@ -8,10 +9,21 @@ anything worth keeping from the session. Don't stage, commit or push.
 
 ## 0. Work out the scope
 
-Scope comes from git, not from memory of the conversation, so it also works after a context reset:
+Scope comes from git, not from memory of the conversation, so it also works after a context reset.
+
+With no argument, the range starts at the newest release commit. With an argument, it starts
+earlier, so fixes that already went out in quick releases are still covered:
+
+- `vX.Y.Z`: start at that version's release commit
+  (`git log --grep="^chore(release): release vX.Y.Z$" -1 --format=%H`);
+- `N releases`: start N release commits back (`git log --grep='^chore(release)' --format=%H | sed -n "$((N+1))p"`).
+
+If the newest commit is a release commit and there's no argument and nothing uncommitted, the
+range is empty. Don't report "nothing to do": say so and ask which version to start from, because
+this usually means the work was released before the retro ran.
 
 ```bash
-last=$(git log --grep='^chore(release)' -1 --format=%H)
+last=$(git log --grep='^chore(release)' -1 --format=%H)   # or the start commit from the argument
 git log --oneline "$last"..HEAD                       # committed since the last release
 git status --short                                     # uncommitted, including untracked
 git diff --name-only "$last" -- app/ .claude/ .vscode/ # every file touched in that range
@@ -89,7 +101,32 @@ and confirm each in-scope component's row is still fully compliant (`score: 5` a
 Note any in-scope component whose `last_reviewed` is blank and suggest `/review-component` for it in
 the report. Don't run the review from here: it's a separate, heavier job.
 
-## 2. Learnings (decide and record)
+## 2. Fixes that came from a consumer app (decide and record)
+
+Run this part when any change in the range was prompted by testing the layer in a consumer app: the
+user said so, the conversation shows it, or a commit fixes something no story showed. Skip it
+otherwise. For each such fix:
+
+1. **Why the layer missed it.** Name what was different in the consumer: a font, a real data
+   shape, a layout context, Nuxt production inlining, a browser. Record the check that would have
+   caught it (a story, a stress-test case, a checklist item) where the next component will meet
+   it: a rule, a skill or the compliance checklist, as in part 3's table. Add a story that shows
+   the case if the component has none.
+2. **What a consumer must change on upgrade.** Renamed or wrapped elements, removed tokens, new
+   required config, changed defaults. Each needs a dated `> Changed` note in the component's
+   `CONSUMER-STYLING.md` and, when it's more than a one-line CSS edit, a section in
+   `.claude/skills/consumer-layer-upgrade.md` titled with the release it ships in (match the
+   existing "Upgrading to the ... release (from X or earlier)" sections). An unreleased change is
+   titled by what it does, since the version isn't known yet.
+3. **Does the fix generalise?** If the technique applies beyond this component (a CSS pattern, a
+   measurement trick, a lifecycle trap), add it to the matching pattern skill (for example
+   `css-icon-geometry.md`) and grep for other components with the same shape. List those in the
+   report; fix them only if the user asks, since each needs its own testing.
+4. **Private memory.** Which consumer hit it, the symptom there, and any edits that consumer still
+   needs (`project_component_rename_consumers.md` holds pending consumer edits). Never in the
+   repo, and never applied to the consumer repo from here.
+
+## 3. Learnings (decide and record)
 
 Look back over the session for things a future session would want to know. Good candidates: a bug
 whose cause wasn't obvious, a correction the user made, a pattern that worked and should be
@@ -113,12 +150,15 @@ first (the user would approve them anyway). Leave out anything trivial or alread
 you recorded, and where, in the report so the user can strike anything they disagree with. Consumer
 names and pending consumer-repo edits only ever go to private memory.
 
-## 3. Report
+## 4. Report
 
 Finish with a short report:
 
 - components checked, and per component which docs changed (or "up to date");
 - stale references fixed elsewhere;
+- the range used (start version to HEAD, plus uncommitted work);
+- consumer-originated fixes: what each needed in docs, upgrade steps and pattern skills, and any
+  other components with the same shape;
 - learnings recorded, and where (one line each, so any can be reverted);
 - anything left undone and why (e.g. consumer-repo edits, which are listed in private memory and
   never applied from here). A gap in an in-scope component's own files (its spec, stories,

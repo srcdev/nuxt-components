@@ -1,11 +1,26 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { createResolver } from "@nuxt/kit";
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
 
 const { resolve } = createResolver(import.meta.url);
 const isStandalone = !!process.env.SRCDEV_STANDALONE;
 const execFileAsync = promisify(execFile);
+
+// Cascade layer priority is fixed by the first @layer the browser meets, not by the order
+// statement at the top of setup/index.css. Nuxt inlines component styles (@layer components) into
+// <head> ahead of the entry stylesheet carrying that statement, and Vite's dev <style> tags can
+// land first too, so `components` silently became the lowest layer and reset/theming/typography
+// beat component rules (e.g. reset's box-sizing: border-box beat InputText's all: unset and
+// collapsed outlined fields). Emitting the statement as the first <head> tag fixes the order
+// whatever loads next. Read from setup/index.css so there's one source of truth.
+const layerOrderStatement = readFileSync(resolve("./app/assets/styles/setup/index.css"), "utf8").match(
+  /^@layer [\w\s,-]+;/m
+)?.[0];
+if (!layerOrderStatement) {
+  throw new Error("[srcdev-nuxt-components] No @layer order statement found in app/assets/styles/setup/index.css");
+}
 
 export default defineNuxtConfig({
   // debug: !isProduction,
@@ -76,6 +91,7 @@ export default defineNuxtConfig({
       },
       titleTemplate: "%s - Nuxt Components Layer",
       meta: [{ charset: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }],
+      style: [{ key: "srcdev-layer-order", innerHTML: layerOrderStatement, tagPriority: "critical" }],
       bodyAttrs: {
         class: "srcdev-components-extended",
       },

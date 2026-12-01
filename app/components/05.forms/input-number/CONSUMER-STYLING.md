@@ -79,6 +79,9 @@ Inner elements: `.input-number-slot` (both slot holders), `.input-number-slot-le
 `underlined` draws a bottom border only. `InputNumberField` keeps its label above the box for
 `outlined` (only the text fields float it).
 
+> **Changed 2026-12-01**: `underlined` shows focus on the input (a focus-coloured underline and
+> outline, matching `InputText`); it had none. The step buttons keep their own inset ring.
+
 > **Changed 2026-11-23**: `outlined` used to render with no border or outline.
 
 ---

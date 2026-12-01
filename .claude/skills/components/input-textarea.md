@@ -31,7 +31,7 @@ Most consumers should reach for **InputTextareaField** rather than `InputTextare
 | `:readonly` | `boolean` | `false` | Native `readonly`. Added 2026-10-16. |
 | `:autocomplete` | `string` | (unset) | Native `autocomplete` token (e.g. `street-address`). Added 2026-10-16. |
 | `:theme` | `FormUiTheme` | `"default"` | Sets `data-theme` on the wrapper. |
-| `:input-variant` | `InputUiVariant` | `undefined` → app.config `srcdev.forms.inputVariant` → `"normal"` | Sets `data-input-variant`. `normal` and `outlined` draw a bordered box, `underlined` a bottom border. In the Field, `outlined` puts a floating label inside the box (see the Field section). |
+| `:input-variant` | `InputUiVariant` | `undefined` → app.config `srcdev.forms.inputVariant` → `"normal"` | Sets `data-input-variant`. `normal` and `outlined` draw a bordered box, `underlined` a bottom border. On focus `underlined` shows a focus-coloured underline and outline (it had no focus style until 2026-12-01). In the Field, `outlined` puts a floating label inside the box (see the Field section). |
 | `:field-has-error` | `boolean` | `false` | `data-invalid` on the wrapper and `aria-invalid="true"` on the textarea (omitted otherwise). |
 | `:style-class-passthrough` | `string \| string[]` | `[]` | Extra CSS classes on the textarea. Reacts to changes. |
 | `:aria-describedby` | `string` | `""` | Forwarded to the native textarea; omitted when empty. |

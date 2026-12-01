@@ -77,6 +77,11 @@ size, padding and both positions.
 > ring's inner edge. Hover used to draw a 2px outline at a 2px offset in the focus colour. Focus is
 > unchanged and sits just outside the ring.
 
+> **Changed 2026-12-01**: `underlined` shows focus (a focus-coloured underline and outline,
+> matching `InputText`); it had none. The placeholder now uses the textarea's line height
+> (`--input-textarea-line-height` × `--input-font-size`) instead of `1`, so it sits on the line typed
+> text uses rather than about 7px above it (under the `outlined` label pill).
+
 ## State hooks
 
 | Attribute | On | When |

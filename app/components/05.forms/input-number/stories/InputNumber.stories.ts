@@ -139,5 +139,5 @@ export const WithStepButtons: Story = {
 export const Underlined: Story = {
   args: { inputVariant: "underlined" },
   render: renderWithSlots,
-  parameters: { docs: { description: { story: "`inputVariant=\"underlined\"` keeps only a bottom border." } } },
+  parameters: { docs: { description: { story: "`inputVariant=\"underlined\"` keeps only a bottom border. Tab into the input: focus shows as a focus-coloured underline and outline." } } },
 };

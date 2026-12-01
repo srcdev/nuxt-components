@@ -301,6 +301,7 @@ Numbers are stable (code and docs cite them). Rule files are in `.claude/rules/`
 40. **Watching a prop's identity instead of its content** (`ResponsiveHeader` `responsiveNavLinks`, 2026-11-24) → `nav-data-per-locale.md`. A consumer `computed()` calling `localePath()` (which reads the route) handed the header a new, equal object on every navigation; the deep watcher reset every item to hidden and re-measured, so the nav blinked on each route change. Compare a serialised copy before resetting measured state.
 41. **Icon-side padding not derived from the block inset** (`DisplayPill`, `InputButton`, 2026-11-29) → `css-icon-edge-inset.md`. A fixed ratio put pill icons about 1.4px off the centre of the rounded end and made icon-only pills oval; InputButton used the text-side padding, so icons sat 0.6rem inboard. Found by checking against a published pill-geometry write-up, not by any test.
 42. **Oversized SVG rect radius** (`PendingEffect` on pills, 2026-11-29) → `css-svg-rect-radius.md`. `rx: 100vw` drew elliptical ends because SVG clamps each axis separately; icon-only buttons hid it by being square.
+43. **Cascade layer order set by inlined component CSS** (all components under Nuxt, 2026-12-01) → `css-layer-order-head.md`. Nuxt inlines `@layer components` styles into `<head>` before the entry stylesheet with the order statement, so `components` became the lowest layer and `reset`/`theming` beat component rules; `reset`'s `box-sizing: border-box` collapsed outlined fields to ~35px. Storybook never showed it. The order statement is now the first `<head>` tag.
 
 ## Development Workflow
 
@@ -314,7 +315,7 @@ The full definition of done is `.claude/skills/component-compliance-checklist.md
 6. **Skill**: `.claude/skills/components/<component-name>.md`. Steps 5 and 6 are required for every new or changed component (`.claude/rules/component-definition-of-done.md`)
 7. **Verify**: Ensure TypeScript strict mode compliance
 
-At the end of a long session, run `/retro`: it checks every consumer-facing doc (CONSUMER-STYLING.md, skill doc, snippet, index, story text) against the code changed since the last release, fixes what's stale, then proposes learnings for skills, rules and memory.
+At the end of a long session, run `/retro`: it checks every consumer-facing doc (CONSUMER-STYLING.md, skill doc, snippet, index, story text) against the code changed since the last release, fixes what's stale, then records learnings in skills, rules and memory. After fixes that came from testing in a consumer app and already went out, run `/retro vX.Y.Z` with the version before them, so it also records why the layer missed each one and what consumers must change on upgrade.
 
 ## CI/CD
 

@@ -40,7 +40,8 @@ known failure modes, both fixed 2026-08-21 — keep them in mind before adding n
    Any new icon-bearing element added to a nav item must reserve its own size too. The label
    text sits in `.main-navigation-link-label`; beside an icon it's trimmed with `text-box: trim-both
    cap alphabetic` (2026-11-30) so the icon centres on the capitals. That trims only block size,
-   so the width measurement is unaffected.
+   so the width measurement is unaffected. The "Icons With A Tall-Ascent Font" story shows
+   it against a font whose line box sits high above the capitals.
 2. **Viewport-relative (`vw`/`clamp()`) font-size.** `html` has `scrollbar-gutter: stable`,
    which keeps the wrapper's own box width constant when the scrollbar toggles — but does
    nothing to stabilise the `vw` unit itself, so a fluid ancestor font-size can drift nav-item

@@ -83,6 +83,39 @@ The layer release itself is younger than 7 days, so `npm install --min-release-a
 
 The next ordinary layer upgrade goes back to the fresh-lockfile install in Every upgrade, step 4.
 
+## Upgrading to the layer-order release (from 10.1.2 or earlier)
+
+Nothing to change in the app, but **expect visual differences**: component styles now win where
+they always should have.
+
+What was wrong: cascade layer priority is fixed by the first `@layer` the browser meets, not by the
+order statement at the top of the layer's `setup/index.css`. Nuxt inlines component styles
+(`@layer components`) into `<head>` ahead of the entry stylesheet carrying that statement (Vite's
+dev `<style>` tags can land first too). So under Nuxt, in dev and production, `components` was the
+lowest layer, and `reset`, `theming`, `typography` and the rest beat component rules wherever they
+set the same property. Storybook doesn't render through Nuxt, so it never showed this. The visible
+case: `reset`'s `box-sizing: border-box` beat `InputText`'s `all: unset`, collapsing `outlined`
+fields to about 35px with the label and value sitting low.
+
+The layer now emits its order statement as the first `<head>` tag (`app.head.style`, key
+`srcdev-layer-order`, read from `setup/index.css`).
+
+1. **Remove any app-side workaround**: a `srcdev-layer-order` entry in the app's
+   `app.head.style`. It's harmless if left (same key, so it dedupes), but it can drift from the
+   layer's order.
+2. **Remove any `.input-textarea::placeholder` line-height override.** The same release fixes the
+   textarea placeholder sitting about 7px above the line typed text uses (it had
+   `line-height: 1`, which in a multi-line textarea pins it to the top of the first line, under
+   the `outlined` pill). It's now the textarea's own line height.
+   Likewise remove any app-side focus ring for `underlined` textareas or number inputs: both now
+   show focus like `InputText` (they had none).
+3. **Look for app CSS that compensated** for component styles losing, such as extra
+   specificity or `!important` on layer component classes, and remove what's no longer needed.
+4. **Check**: in the served page's `<head>`, the first `<style>` is
+   `@layer reset, colours, ..., consumer;`. In the console,
+   `getComputedStyle(document.querySelector(".input-text")).boxSizing` on any text field prints
+   `content-box`. Then compare the site with Storybook: buttons, form fields and cards.
+
 ## Upgrading to the vue-router 5.5.1 release (from 9.9.12 or earlier)
 
 Patch dependency bumps only. Nuxt stays at 4.6.4 and Node at `>=24.15.0`. The one app-side change

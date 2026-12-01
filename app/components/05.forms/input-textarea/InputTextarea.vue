@@ -141,6 +141,16 @@ watch(
 
     &[data-input-variant="underlined"] {
       border-bottom: var(--form-element-border-bottom-width-underlined) solid var(--_border);
+      outline: var(--form-element-outline-width-focus) solid transparent;
+
+      /* The textarea is all: unset, so without this a keyboard user sees no focus at all. */
+      &:has(textarea:focus-visible) {
+        --_surface: var(--input-textarea-surface-focus, var(--input-textarea-surface, var(--theme-input-surface)));
+
+        border-bottom-color: var(--input-textarea-border-focus, var(--theme-border-focus));
+        outline-color: var(--input-textarea-border-focus, var(--theme-border-focus));
+        outline-offset: var(--form-element-outline-offset-focus);
+      }
     }
 
     .input-textarea-slot {
@@ -176,7 +186,7 @@ watch(
         color: var(--input-textarea-placeholder-color, var(--theme-input-placeholder));
         font-size: var(--theme-input-placeholder-font-size);
         font-style: italic;
-        line-height: 1;
+        line-height: calc(var(--input-textarea-line-height) * var(--input-font-size));
         font-weight: normal;
       }
     }

@@ -43,6 +43,24 @@ Each renders the resolved value as `data-input-variant`, so consumer CSS can tar
 `[data-input-variant="outlined"]` whichever way it was set. Fields pass the resolved value down,
 so a field's label, description and error always match its control.
 
+## Switching an existing app to a new default
+
+Setting `app.config` isn't the whole job in an app that already chose a variant field by field:
+
+1. **Remove the per-field props.** An explicit `input-variant="underlined"` beats `app.config`, so
+   those fields won't follow the new default. Find them with `grep -rn 'input-variant=' app`, and
+   keep only the ones that should differ from the new default on purpose.
+2. **Expect the default to reach fields that had no prop.** OTP boxes, checkboxes, radios and
+   `SelectMenu` move from `normal` too.
+3. **Check descriptions.** `outlined` moves a Field's description below the control and its error.
+4. **On layer 10.1.2 or earlier, outlined fields render collapsed under Nuxt**: about 35px tall
+   instead of 46px, with the label and value sitting low. That's the cascade layer order bug fixed
+   in the next release (skill `consumer-layer-upgrade.md` (srcdev-nuxt-components), "Upgrading to
+   the layer-order release"), not a missing step. Storybook doesn't show it.
+
+A new `app.config.ts` isn't always picked up by hot reload: restart the dev server if nothing
+changes.
+
 ## Styling the variant
 
 Every colour and size of `outlined` is a public token. See each component's CONSUMER-STYLING.md

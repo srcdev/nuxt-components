@@ -1,4 +1,4 @@
-# Icon geometry: concentric insets, optical gaps, nested radii
+# Icon geometry: concentric insets, optical gaps, nested radii, vertical centring
 
 ## Overview
 
@@ -100,6 +100,45 @@ viewport's height) and `rx: auto` so it copies `ry`:
 rx: auto;
 ry: var(--pending-effect-border-radius-pill, var(--_round-radius));
 ```
+
+## 4. Vertical centring on the label
+
+`align-items: center` centres an icon on the label's line box, not on its letters. Whether that
+looks centred depends on the font: the line box holds the font's ascent above the capitals and its
+descent below the baseline, and only when those two are about equal does the line-box centre match
+the capitals' centre. Poppins (Storybook's font) is close to balanced, so the problem never shows
+there. Many display and serif fonts have a much taller ascent, which puts the icon visibly high.
+
+Wrap the label in its own element and trim it to the capitals beside an icon:
+
+```css
+.main-navigation-link.has-icon .main-navigation-link-label {
+  text-box: trim-both cap alphabetic;
+}
+```
+
+`text-box` changes only the element's block size, so inline-size measurement (overflow
+detection, wrapping) is unaffected. Scope it to labels that sit beside an icon: icon-less items
+keep their full line box and height. It needs Safari 18.2 or Chrome 133; elsewhere (Firefox,
+Safari 16/17) the declaration is ignored and alignment falls back to the line box, so it's a
+progressive improvement, not load-bearing. Shipped in `ResponsiveHeader` (2026-11-30); found in a
+consumer app with a tall-ascent font.
+
+To show it in a story, reuse Poppins with exaggerated metrics instead of adding a font:
+
+```css
+@font-face {
+  font-family: "Story Tall Ascent";
+  src: url("/_fonts/poppins/Poppins-Regular.ttf") format("truetype");
+  ascent-override: 130%;
+  descent-override: 15%;
+}
+```
+
+`ResponsiveHeader`'s "Icons With A Tall-Ascent Font" story sets this side by side with plain
+Poppins. Components not yet trimmed this way that put an icon beside a text label: `InputButton`,
+`DisplayPill`, `NavigationItems`. Each needs its own check (a trimmed label changes a button's
+height unless its block padding compensates), so apply it when a consumer font shows the drift.
 
 ## Checking it
 

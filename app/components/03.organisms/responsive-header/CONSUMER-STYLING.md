@@ -73,7 +73,8 @@ overflow menu.
 > (`text-box: trim-both cap alphabetic`), so the icon centres on the visible capitals whatever the
 > font's ascent and descent; it previously sat high next to tall-ascent faces such as Newsreader.
 > Links with an icon can be slightly shorter where the font's line box was taller than the icon.
-> Icon-less links are unchanged. Firefox doesn't support `text-box` yet and keeps the old alignment.
+> Icon-less links are unchanged. Firefox doesn't support `text-box` yet and keeps the old alignment. The
+> "Icons With A Tall-Ascent Font" story shows the case.
 > App CSS that targeted the bare text node's position (rare) should target the span.
 >
 > **Changed 2026-10-26**: overflow rows show the item's `iconName` before the label (as in the top

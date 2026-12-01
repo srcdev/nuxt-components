@@ -171,7 +171,13 @@ export const WithError: Story = { args: { fieldHasError: true, theme: "error" },
 
 export const Readonly: Story = { args: { readonly: true, modelValue: "This message can't be edited." }, render };
 
-export const Underlined: Story = { args: { inputVariant: "underlined" }, render };
+export const Underlined: Story = {
+  args: { inputVariant: "underlined" },
+  render,
+  parameters: {
+    docs: { description: { story: "The `underlined` variant. Tab into it: focus shows as a focus-coloured underline and outline." } },
+  },
+};
 
 export const StressTest: Story = {
   name: "Stress Test (Worst-Case Data)",

@@ -348,6 +348,63 @@ export const SiteHeaderDarkBar: Story = {
   }),
 };
 
+/** Poppins happens to have about as much line box above its capitals as below its baseline, so an
+ * icon centred on the line box looks centred on the text. Many display and serif fonts have a much
+ * taller ascent, which pushes the line-box centre above the capitals and the icon with it. */
+export const IconsWithTallAscentFont: Story = {
+  name: "Icons With A Tall-Ascent Font",
+  args: { responsiveNavLinks: siteHeaderNavLinks, mainNavJustifyContent: "flex-start" },
+  render: (args: StoryArgs) => ({
+    components: { ResponsiveHeader },
+    setup() {
+      return useStorySetup(args);
+    },
+    template: `
+      <div :style="tokenStyles" class="story-ascent-grid">
+        <section>
+          <p>Poppins (balanced line box)</p>
+          <ResponsiveHeader v-bind="componentArgs" />
+        </section>
+        <section class="story-ascent-tall">
+          <p>Poppins with ascent-override: 130%, descent-override: 15% (a tall-ascent font)</p>
+          <ResponsiveHeader v-bind="componentArgs" />
+        </section>
+      </div>
+      <component is="style">
+        @font-face {
+          font-family: "Story Tall Ascent";
+          src: url("/_fonts/poppins/Poppins-Regular.ttf") format("truetype");
+          ascent-override: 130%;
+          descent-override: 15%;
+        }
+        .story-ascent-grid {
+          display: grid;
+          gap: 3.2rem;
+          padding: 2.4rem;
+        }
+        .story-ascent-grid p {
+          margin: 0 0 0.8rem;
+          font-size: 1.4rem;
+        }
+        .story-ascent-tall .main-navigation {
+          font-family: "Story Tall Ascent", sans-serif;
+        }
+      </component>
+    `,
+  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Both headers should show each icon level with the middle of its label's capitals. The second uses a font " +
+          "whose line box sits high above the capitals, as many display and serif fonts do; without the label's " +
+          "`text-box` trim its icons would sit visibly high. Firefox doesn't support `text-box` yet, so there the second " +
+          "header shows the untrimmed alignment.",
+      },
+    },
+  },
+};
+
 export const WithSecondaryNavigationSlot: Story = {
   name: "With secondaryNavigation slot",
   args: { responsiveNavLinks },

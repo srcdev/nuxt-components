@@ -151,6 +151,15 @@ const inputmode = computed(() => {
 
     &[data-input-variant="underlined"] {
       border-bottom: var(--form-element-border-bottom-width-underlined) solid var(--_border);
+      outline: var(--form-element-outline-width-focus) solid transparent;
+
+      /* The input is all: unset, so without this a keyboard user sees no focus at all. The step
+         buttons draw their own inset ring, so only the input triggers this one. */
+      &:has(input:focus-visible) {
+        border-bottom-color: var(--_border-focus);
+        outline-color: var(--_border-focus);
+        outline-offset: var(--form-element-outline-offset-focus);
+      }
     }
 
     .input-number-slot {
